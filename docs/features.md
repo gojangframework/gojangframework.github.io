@@ -27,6 +27,8 @@ description: "Explore the features of Gojang v0.5.0."
 - Airtable-style workspace at `/admin/t/{resource}` with grid views, record drawers, pagination, sorting, and related-record handling.
 - Admin overrides for field visibility, read-only fields, custom fields, hooks, and query modifiers.
 
+See the [admin workspace screenshots](/#admin-workspace) for a project grid and record drawer with demo data.
+
 ## Rendering And HTMX
 
 - Public and admin renderers are separated.

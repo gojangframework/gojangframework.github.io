@@ -1,7 +1,8 @@
-import React from 'react';
+import React, {useState} from 'react';
 import clsx from 'clsx';
 import Link from '@docusaurus/Link';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 import Layout from '@theme/Layout';
 import packageInfo from '../../package.json';
 import styles from './index.module.css';
@@ -20,15 +21,86 @@ function HomepageHeader() {
           <Link className="button button--secondary button--lg" to="/docs/quick-start">
             Get Started
           </Link>
+          <Link className="button button--outline button--lg" to="#admin-workspace">
+            See the Admin Workspace
+          </Link>
           <Link className="button button--outline button--lg" to="/docs/ai-skills/overview">
             AI Skills
-          </Link>
-          <Link className="button button--outline button--lg" to="/docs/htmx4-migration">
-            Upgrade to HTMX 4
           </Link>
         </div>
       </div>
     </header>
+  );
+}
+
+const adminScreenshots = [
+  {
+    label: 'Project grid',
+    path: 'img/admin-projects-grid.png',
+    alt: 'Gojang admin grid with twelve demo projects and columns for status, team, due date, and whether each project is on track.',
+    caption: 'Edit project fields in the grid, or use the toolbar to filter and sort records.',
+  },
+  {
+    label: 'Record drawer',
+    path: 'img/admin-project-record.png',
+    alt: 'The Client onboarding record drawer beside the project grid, with editable fields and a link to related milestones.',
+    caption: 'Open a row to edit project details and follow its linked milestones.',
+  },
+];
+
+function AdminShowcase() {
+  const [selectedScreenshot, setSelectedScreenshot] = useState(0);
+  const screenshot = adminScreenshots[selectedScreenshot];
+  const screenshotUrl = useBaseUrl(screenshot.path);
+
+  return (
+    <section id="admin-workspace" className={styles.adminShowcase} aria-labelledby="admin-workspace-title">
+      <div className="container">
+        <div className={styles.showcaseHeader}>
+          <div>
+            <h2 id="admin-workspace-title">An Airtable-style admin workspace</h2>
+            <p>
+              Gojang turns your Ent models into a staff workspace with editable grids,
+              filters, and record drawers. Explore a sample project tracker below.
+            </p>
+          </div>
+          <Link to="/docs/quick-start-data-model#step-7-confirm-admin-auto-discovery">
+            Build with your own data <span aria-hidden="true">→</span>
+          </Link>
+        </div>
+
+        <figure className={styles.showcaseFigure}>
+          <div className={styles.screenshotBar}>
+            <div className={styles.screenshotSelector} role="group" aria-label="Admin workspace screenshots">
+              {adminScreenshots.map(({label}, index) => (
+                <button
+                  key={label}
+                  type="button"
+                  aria-pressed={index === selectedScreenshot}
+                  onClick={() => setSelectedScreenshot(index)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+            <a href={screenshotUrl} target="_blank" rel="noopener" aria-label={`View ${screenshot.label.toLowerCase()} full size (opens in a new tab)`}>
+              View full size <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+          <img
+            className={styles.adminScreenshot}
+            src={screenshotUrl}
+            width={2160}
+            height={1350}
+            alt={screenshot.alt}
+            loading="lazy"
+            decoding="async"
+          />
+          <figcaption className={styles.screenshotCaption} aria-live="polite">
+            {screenshot.caption}
+          </figcaption>
+        </figure>
+      </div>
+    </section>
   );
 }
 
@@ -57,15 +129,16 @@ const FeatureList = [
       <>
         Build server-rendered interfaces with Go templates and locally bundled
         HTMX 4.0.2. Update post lists and admin grids with partials and morphing.
+        {' '}<Link to="/docs/htmx4-migration">Upgrade to HTMX 4</Link>.
       </>
     ),
   },
   {
-    title: 'Admin workspace',
+    title: 'Type-safe data models',
     description: (
       <>
-        Generated Ent models are discovered automatically and surfaced through an
-        Airtable-style staff workspace with registry-based customization.
+        Define schemas in Go and use the generated Ent API to query records and
+        relationships on SQLite or PostgreSQL.
       </>
     ),
   },
@@ -159,6 +232,7 @@ export default function Home() {
       description="Gojang is an AI-native, batteries-included web framework for Go and HTMX with auth, admin, Ent, HTMX, security, and production guidance.">
       <HomepageHeader />
       <main>
+        <AdminShowcase />
         <HomepageFeatures />
         <CodeExample />
       </main>
