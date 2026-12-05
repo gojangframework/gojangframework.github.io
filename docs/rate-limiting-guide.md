@@ -4,6 +4,7 @@ title: "Rate Limiting Guide"
 sidebar_label: "Rate Limiting"
 description: "Configure and understand Gojang authentication rate limiting, proxy IP handling, HTMX responses, and monitoring."
 ---
+
 # Rate Limiting Guide
 
 ## Overview
@@ -124,15 +125,19 @@ When rate limit is exceeded:
 
 For HTMX-enhanced forms:
 - **Status Code**: 429 Too Many Requests
+- **Header**: `HX-Retarget: #request-errors`
 - **Header**: `HX-Reswap: innerHTML`
 - **Header**: `Retry-After: 60`
 - **Body**: HTML alert div with user-friendly message
 
 ```html
-<div class="alert alert-error">
+<div class="alert alert-error" role="alert">
     Too many requests. Please wait a moment and try again.
 </div>
 ```
+
+HTMX 4 swaps this response into the shared alert region, leaving the current
+form and any submitted values in place.
 
 ## Logging
 

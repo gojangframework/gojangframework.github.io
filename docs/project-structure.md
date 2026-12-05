@@ -7,7 +7,7 @@ description: "Understand the current Gojang app folder layout."
 
 # Project Structure
 
-Gojang `v0.3.2` uses an `app/` base folder to separate framework internals from app-owned feature code.
+Gojang uses an `app/` base folder to separate framework internals from app-owned feature code.
 
 ```text
 app/
@@ -21,7 +21,7 @@ app/
 ├── schema/             # Ent schema files edited by app developers
 └── views/
     ├── i18n/           # Translation files
-    ├── static/         # Public CSS and images
+    ├── static/         # Public styles, images, and bundled HTMX assets
     └── templates/      # Shared public templates
 ```
 
@@ -32,5 +32,6 @@ app/
 - Put public feature packages under `app/<feature>/`.
 - Keep framework admin code under `app/gojang/admin`.
 - Keep public templates separate from admin templates.
+- Find the versioned SQLite and PostgreSQL migrations in `app/gojang/models/migrations/`.
 
 Read [Admin and User Site Separation](./architecture-separation.md) for the architecture rules behind this layout.

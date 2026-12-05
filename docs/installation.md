@@ -9,7 +9,7 @@ description: "Install the tools used by Gojang development workflows."
 
 ## Go
 
-Install Go before cloning the project. Gojang `v0.3.2` uses the Go toolchain declared in `go.mod`.
+Install [Go 1.26.0 or newer](https://go.dev/dl/). The bundled SQLite driver is written in Go, so you can build, run, test, migrate, and seed without installing a C compiler.
 
 ## Task
 
@@ -35,13 +35,4 @@ go install github.com/air-verse/air@latest
 
 ## Project Setup
 
-```bash
-git clone https://github.com/gojangframework/gojang
-cd gojang
-cp .env.example .env
-go mod download
-task schema-gen
-task dev
-```
-
-See the [Taskfile Commands Guide](./taskfile-guide.md) for the full command reference.
+Follow the [Quick Start](./quick-start.md#run-gojang) to clone `v0.5.0`, configure `.env`, and run the app. The [Taskfile Commands Guide](./taskfile-guide.md) covers builds, tests, and database migrations.

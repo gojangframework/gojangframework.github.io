@@ -2,14 +2,15 @@
 id: features
 title: "Features Overview"
 sidebar_label: "Features"
-description: "Current Gojang v0.3.2 feature overview."
+description: "Explore the features of Gojang v0.5.0."
 ---
 
 # Features Overview
 
 ## Application Foundation
 
-- Go 1.24 module with Chi routing, Ent ORM, Go templates, HTMX, SQLite, and PostgreSQL support.
+- Go 1.26.0 or newer with Chi routing, Ent ORM, and Go templates.
+- Pure-Go SQLite and PostgreSQL support, with Ent startup migrations or versioned SQL baselines.
 - `app/` project structure that separates app-owned feature code from framework internals.
 - Task-based development workflow for running, building, testing, seeding, migrations, and Ent generation.
 
@@ -30,7 +31,10 @@ description: "Current Gojang v0.3.2 feature overview."
 
 - Public and admin renderers are separated.
 - Full-page templates, partial templates, reusable components, shared template functions, and direct partial rendering.
-- HTMX patterns for modals, form validation, CRUD refreshes, response headers, and authenticated interactions.
+- Locally bundled HTMX 4.0.2 with shared CSRF handling for the public and admin layouts.
+- Post lists and admin grids update through partial responses and morphing. HTTP 422 responses keep the editor open and retain non-sensitive submitted values.
+
+See the [HTMX patterns](./htmx-patterns.md) for examples and the [migration guide](./htmx4-migration.md) for existing applications.
 
 ## AI Skills
 

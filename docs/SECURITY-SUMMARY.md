@@ -4,6 +4,7 @@ title: "Security Features"
 sidebar_label: "Security Summary"
 description: "Summary of Gojang security features including authentication, CSRF, rate limiting, headers, validation, audit logging, and deployment practices."
 ---
+
 # Security Features
 
 **Gojang Framework Security Implementation Summary**
@@ -45,12 +46,19 @@ This document outlines the security features currently implemented in the Gojang
 
 ---
 
+<span id="csrf-protection"></span>
+
 ## 🛡️ CSRF Protection
 
 ### Implementation
-- **Library:** github.com/justinas/nosurf
+- **Library:** github.com/justinas/nosurf, wrapped by `middleware.CSRF`
 - **Coverage:** All authentication, post, user, and admin routes
 - **Method:** Double-submit cookie pattern
+
+The public and admin layouts load the same HTMX 4 bootstrap. It sends
+`X-CSRF-Token` from the page's meta tag. Native forms submit their hidden
+`csrf_token` value. HTMX CSRF failures return HTTP 403 and target the shared
+`#request-errors` region.
 
 ### Protected Routes
 - ✅ Login and registration forms
@@ -59,10 +67,9 @@ This document outlines the security features currently implemented in the Gojang
 - ✅ User management endpoints
 
 ### Locations
-- `app/cmd/web/main.go:109` (auth routes)
-- `app/posts/posts.route.go:14` (post routes)
-- `app/gojang/http/routes/users.go:14` (user routes)
-- `app/gojang/admin/admin_routes.go:13` (admin routes)
+- `app/gojang/http/middleware/csrf.go` (protection and rejection response)
+- `app/cmd/web/main.go` (global route middleware)
+- `app/views/static/js/gojang-htmx.js` (shared request hook)
 
 ---
 
@@ -87,7 +94,7 @@ This document outlines the security features currently implemented in the Gojang
 
 1. **Content-Security-Policy (CSP)**
    - `default-src 'self'` - Only load resources from same origin
-   - `script-src 'self' 'unsafe-inline' https://unpkg.com` - Script sources
+   - `script-src 'self' 'unsafe-inline'` - Script sources
    - `style-src 'self' 'unsafe-inline'` - Style sources
    - `img-src 'self' data: https:` - Image sources
    - `frame-ancestors 'none'` - Clickjacking protection
@@ -305,5 +312,6 @@ Essential security items for production:
 
 ---
 
-**Last Updated:** 2025-10-14  
-**Framework Version:** Gojang v1.0
+**Last Updated:** 2026-12-05
+
+**Framework Version:** Gojang v0.5.0
