@@ -60,8 +60,9 @@ function AdminShowcase() {
           <div>
             <h2 id="admin-workspace-title">An Airtable-style admin workspace</h2>
             <p>
-              Gojang turns your Ent models into a staff workspace with editable grids,
-              filters, and record drawers. Explore a sample project tracker below.
+              <strong>Gojang automatically discovers your generated Ent models and displays their records.</strong>
+              {' '}Once the database schema is in place, staff can filter, sort, and edit data in the grid
+              or open a record drawer.
             </p>
           </div>
           <Link to="/docs/quick-start-data-model#step-7-confirm-admin-auto-discovery">
