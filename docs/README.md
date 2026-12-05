@@ -704,6 +704,7 @@ SESSION_KEY=your-secret-key-here
 - [Creating Static Pages](./creating-static-pages.md)
 - [Quick Start: Adding a Data Model](./quick-start-data-model.md) **← Start here!**
 - [Creating Data Models (Comprehensive)](./creating-data-models.md)
+- [Admin Workspace](./admin-workspace.md)
 - [HTMX Integration Patterns](./htmx-patterns.md)
 - [Architecture: Admin & User Separation](./architecture-separation.md)
 - [Authentication & Authorization Deep Dive](./authentication-authorization.md)

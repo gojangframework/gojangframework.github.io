@@ -52,6 +52,12 @@ module.exports = {
           position: 'left',
         },
         {
+          type: 'doc',
+          docId: 'admin-workspace',
+          label: 'Admin',
+          position: 'left',
+        },
+        {
           to: '/docs/ai-skills/overview',
           label: 'AI Skills',
           position: 'left',

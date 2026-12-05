@@ -21,6 +21,7 @@ const sidebars = {
         'docs-index',
       ],
     },
+    'admin-workspace',
     {
       type: 'category',
       label: 'Building Applications',
