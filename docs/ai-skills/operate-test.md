@@ -18,11 +18,12 @@ task dev
 task build
 task test
 task schema-gen
+task migrate
+task migrate-down
 task seed
 ```
 
-Set `CGO_ENABLED=0` in your shell for direct Go commands. In v0.5.0 use the
-full migration package for `up` and `down`.
+Set `CGO_ENABLED=0` in your shell for direct Go commands.
 
 ```bash
 go run ./app/cmd/web
@@ -47,3 +48,5 @@ go run ./app/cmd/seed
 Local config comes from `.env`, with `.env.example` as the template. SQLite and PostgreSQL are supported through `DATABASE_URL`. Auth email links use `APP_BASE_URL`. Email delivery uses SES first when configured, SMTP as fallback, and no email service when neither provider is configured.
 
 Seed the first admin after Ent startup or after the [versioned migrations](../taskfile-guide.md#database-migration-commands) have initialized the schema.
+
+For PostgreSQL releases, rehearse migrations on a restored copy, run one migration job, and start the web instances with `AUTO_MIGRATE=false`. See the [release workflow](../deployment-guide.md#postgresql-release-workflow).

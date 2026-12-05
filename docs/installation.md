@@ -9,7 +9,7 @@ description: "Install the tools used by Gojang development workflows."
 
 ## Go
 
-Install [Go 1.26.0 or newer](https://go.dev/dl/). The bundled SQLite driver is written in Go, so you can build, run, test, migrate, and seed without installing a C compiler.
+Install the latest patch of a [supported Go release](https://go.dev/dl/), with a minimum version of 1.26.0. The bundled SQLite driver is written in Go, so you can build, run, test, migrate, and seed without installing a C compiler.
 
 ## Task
 

@@ -23,6 +23,7 @@ Use this skill when changing the staff-only admin workspace, model overrides, ad
 Use model registrations for:
 
 - `ListFields`
+- `SearchFields` for visible Ent text fields, using Go field names
 - `HiddenFields`
 - `ReadonlyFields`
 - `OptionalFields`

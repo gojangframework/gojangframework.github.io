@@ -9,7 +9,7 @@ description: "Clone, configure, and run Gojang with its bundled SQLite driver."
 
 ## Prerequisites
 
-- Go 1.26.0 or newer.
+- The latest patch of a supported Go release, with a minimum version of 1.26.0.
 - Git and [Task](./installation.md#task).
 
 ```bash
@@ -45,14 +45,12 @@ $rng.Dispose()
 Paste the generated value into `SESSION_KEY` in `.env`, then run these commands in either shell.
 
 ```bash
-go mod download
-task schema-gen
 task run
 ```
 
 Visit `http://localhost:8080`.
 
-The default `DATABASE_URL=sqlite://./dev.db` uses the bundled pure-Go SQLite driver. `AUTO_MIGRATE=true` lets Ent initialize the schema on first startup. To use versioned SQL instead, set `AUTO_MIGRATE=false` and follow the [database migration instructions](./taskfile-guide.md#database-migration-commands) before starting the app.
+The default `DATABASE_URL=sqlite://./dev.db` uses the bundled pure-Go SQLite driver. `AUTO_MIGRATE=true` lets Ent initialize the schema on first startup. For versioned SQL, set `AUTO_MIGRATE=false` and run `task migrate` before starting the app. See the [migration instructions](./taskfile-guide.md#database-migration-commands) or the [PostgreSQL walkthrough](./postgres-example.md).
 
 For live reload, [install Air](./installation.md#air) and run `task dev` in place of `task run`.
 
@@ -71,6 +69,7 @@ task run          # Build and run the web server
 task dev          # Run server with live reload
 task build        # Build the web binary
 task test         # Generate models and run tests
+task migrate      # Apply versioned SQL migrations
 task seed         # Seed the initial admin login
 task schema-gen   # Generate Ent code from app/schema
 ```

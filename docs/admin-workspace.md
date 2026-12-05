@@ -13,12 +13,15 @@ Gojang automatically discovers the models in your generated Ent client and lists
 
 Select a resource from the sidebar, then choose **Grid view**. Edit supported fields directly in a cell. HTMX refreshes the changed cells and rows in place.
 
-[![The Projects grid with editable text, dates, checkboxes, and the Fields, Filter, and Sort controls](/img/admin-projects-grid.png)](/img/admin-projects-grid.png)
+[![The Projects grid with editable fields and the Search, Fields, Filter, and Sort controls](/img/admin-projects-grid.png)](/img/admin-projects-grid.png)
 
+- **Search** finds case-insensitive matches across the resource's configured text fields. Users search by email, and Posts search by subject and body. Search works alongside the selected filter.
 - **Fields** controls which columns are visible.
 - **Filter** narrows the result to matching records. In the sample grid, choose **Status**, select **equals**, and enter `In progress`.
 - **Sort** orders records by a supported field. For example, sort **Due Date** in ascending order to see upcoming deadlines first.
 - **Rows per page** controls how many records appear at a time. The grid shows the result count and page controls.
+
+Gojang applies supported filters and sorts in the database before counting and paginating rows. An explicit grid sort takes precedence over the resource's default order.
 
 ## Edit records and follow relationships
 
@@ -36,4 +39,4 @@ Supported Ent relationships link to a grid scoped to the selected record. For ex
 
 ## Customize a resource
 
-Use optional overrides in `app/gojang/admin/models.go` to set labels, icons, default columns, hidden or read-only fields, and save hooks. See the [admin development guide](https://github.com/gojangframework/gojang/blob/v0.5.0/app/gojang/admin/README.md#customization) for examples.
+Use optional overrides in `app/gojang/admin/models.go` to set labels, icons, default columns, hidden or read-only fields, and save hooks. Add `SearchFields: []string{"Name", "Notes"}` to a `ModelRegistration` to offer search across those Go fields on a model with visible Ent text fields named `Name` and `Notes`. See the [admin development guide](https://github.com/gojangframework/gojang/blob/9e71360c170ec0b4c70e3c6dcb4daa0bac9f0e8b/app/gojang/admin/README.md#filtering-sorting-and-search) for the field rules and examples.

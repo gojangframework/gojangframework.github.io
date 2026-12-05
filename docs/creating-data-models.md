@@ -186,7 +186,7 @@ task migrate-create name=create_products dialect=postgres
 Fill in the SQL under the corresponding `sqlite/` or `postgres/` directory.
 Use the generated Ent schema for the column names, key types, constraints, and
 indexes. The bundled user model has UUID keys. Apply the matching migration
-with `go run ./app/cmd/migrate up` and `CGO_ENABLED=0` before starting the web server. See the
+with `task migrate` before starting the web server. See the
 [Taskfile guide](taskfile-guide.md#database-migration-commands) for setup.
 
 ---

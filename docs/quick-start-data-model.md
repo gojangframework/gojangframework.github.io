@@ -111,7 +111,7 @@ type ProductForm struct {
 ## Step 4: Create Handler
 
 Create `app/products/products.handler.go`. This example uses a full navigation
-after a successful write. The [posts handlers](https://github.com/gojangframework/gojang/blob/v0.5.0/app/posts/posts.handler.go)
+after a successful write. The [posts handlers](https://github.com/gojangframework/gojang/blob/9e71360c170ec0b4c70e3c6dcb4daa0bac9f0e8b/app/posts/posts.handler.go)
 show how to refresh a list and close an editor in one HTMX response.
 
 ```go
