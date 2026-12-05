@@ -7,7 +7,7 @@ description: "Overview of Gojang documentation, architecture, tutorials, advance
 
 # Gojang Documentation
 
-Welcome to the Gojang v0.5.0 documentation. This guide covers building web applications with Go and HTMX 4.
+Build and deploy applications with Gojang v0.5.1 and HTMX 4. See the [v0.5.1 changelog](https://github.com/gojangframework/gojang/blob/9e71360c170ec0b4c70e3c6dcb4daa0bac9f0e8b/CHANGELOG.md#v051-2026-12-05) for release changes.
 
 ## Core Concepts
 
@@ -153,6 +153,8 @@ Perfect for:
 ### 6. [Deployment Guide](./deployment-guide.md)
 
 **Deploy your Gojang application to production**
+
+Follow the [PostgreSQL upgrade walkthrough](./postgres-example.md) to rehearse an upgrade from v0.5.0 with a populated database.
 
 Perfect for:
 - Docker containerization
@@ -544,17 +546,17 @@ versioned SQL, set `AUTO_MIGRATE=false` and apply the migrations before startup.
 
 ```bash
 # Apply all pending migrations
-go run ./app/cmd/migrate up
+task migrate
 
 # Rollback last migration
-go run ./app/cmd/migrate down
+task migrate-down
 
 # Create a new SQLite or PostgreSQL migration
 task migrate-create name=add_new_table
 task migrate-create name=add_new_table dialect=postgres
 ```
 
-Set `CGO_ENABLED=0` for direct migration commands. See the [Taskfile Commands Guide](./taskfile-guide.md#database-migration-commands) for database workflows and legacy SQLite upgrades.
+See the [Taskfile Commands Guide](./taskfile-guide.md#database-migration-commands) for database workflows and legacy SQLite upgrades.
 
 ### 4. Testing
 

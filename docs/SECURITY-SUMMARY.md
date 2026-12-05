@@ -16,7 +16,7 @@ This document outlines the security features currently implemented in the Gojang
 ## 🔐 Authentication & Password Security
 
 ### Password Hashing
-- **Argon2id algorithm** - Industry-standard password hashing (superior to bcrypt)
+- **Argon2id** for password hashing
 - Parameters: 64MB memory, 3 iterations, 2 parallelism, 16-byte salt, 32-byte key
 - Location: `app/gojang/utils/password.go`
 
@@ -226,14 +226,10 @@ The public and admin layouts load the same HTMX 4 bootstrap. It sends
    - Scans for common security issues
    - Runs on every pull request
 
-2. **govulncheck** - Vulnerability scanner
-   - Checks for known vulnerabilities in dependencies
-   - Runs on every pull request
+2. **govulncheck** checks whether the application can reach known Go vulnerabilities. CI uses the latest Go 1.26 patch and fails when the scan reports a reachable vulnerability.
 
 ### CI/CD Integration
-- Location: `.github/workflows/test.yml`
-- Runs automatically on pull requests
-- Reports findings in GitHub Actions
+The test workflow runs on pull requests to `main`, pushes to `main`, and version tags. See the [framework's GitHub Actions runs](https://github.com/gojangframework/gojang/actions/workflows/test.yml).
 
 ---
 
@@ -314,4 +310,4 @@ Essential security items for production:
 
 **Last Updated:** 2026-12-05
 
-**Framework Version:** Gojang v0.5.0
+**Framework Version:** Gojang v0.5.1

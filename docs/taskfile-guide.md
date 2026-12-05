@@ -49,19 +49,17 @@ to let Ent create and update the schema at web startup. For versioned SQL, set
 `AUTO_MIGRATE=false` and apply migrations before starting the web server or
 seeding the first admin. The web server checks the schema at startup. SQLite
 and PostgreSQL have separate baselines that match the Ent schema. The CLI
-selects the baseline using `DATABASE_URL`. See the [migration command reference](https://github.com/gojangframework/gojang/blob/v0.5.0/app/cmd/migrate/README.md)
+selects the baseline using `DATABASE_URL`. See the [migration command reference](https://github.com/gojangframework/gojang/blob/9e71360c170ec0b4c70e3c6dcb4daa0bac9f0e8b/app/cmd/migrate/README.md)
 for URL examples.
 
-In `v0.5.0`, the `task migrate` and `task migrate-down` wrappers execute only
-`main.go`, which leaves out the legacy SQLite helper. Run the full Go package
-with `CGO_ENABLED=0` as shown below.
+In v0.5.1, `task migrate` and `task migrate-down` run the full migration package.
 
 <span id="task-migrate"></span>
 
 ### Apply pending migrations
 
 ```bash
-go run ./app/cmd/migrate up
+task migrate
 ```
 
 <span id="task-migrate-down"></span>
@@ -69,11 +67,18 @@ go run ./app/cmd/migrate up
 ### Roll back the latest migration
 
 ```bash
-go run ./app/cmd/migrate down
+task migrate-down
 ```
 
 The down migration can remove data. Test it on a copy of the database and
 verify the backup before running it against a deployment database.
+
+For direct Go commands, set `CGO_ENABLED=0` and use `go run ./app/cmd/migrate up`
+or `go run ./app/cmd/migrate down`. Use the direct commands on v0.5.0 checkouts.
+
+When upgrading from v0.5.0 to v0.5.1, keep the existing migration files and
+history. Follow the [PostgreSQL walkthrough](./postgres-example.md) to verify an
+upgrade with existing records.
 
 ### Upgrade legacy SQLite
 
@@ -190,8 +195,8 @@ task run
 
 1. Update `app/schema/`, run `task schema-gen`, and generate a migration pair for each backend your app supports.
 2. Write and review the SQL. Follow the existing initial migration for that dialect, including UUIDs and indexes.
-3. Run `go run ./app/cmd/migrate up` against a disposable test database. Test `down`, then apply `up` again.
-4. Back up the target database before deployment. Apply `up` once before starting the new web processes with `AUTO_MIGRATE=false`.
+3. Run `task migrate` against a disposable test database. Test `task migrate-down`, then reapply the migration.
+4. Back up the target database before deployment. Apply migrations once before starting the new web processes with `AUTO_MIGRATE=false`.
 
 Keep applied migration files stable. Commit a new pair for each subsequent schema change.
 For SQLite backups you can optionally use the standalone `sqlite3` shell with

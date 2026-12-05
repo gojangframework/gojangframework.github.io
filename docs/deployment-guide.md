@@ -56,7 +56,7 @@ See the [HTMX 4 migration guide](./htmx4-migration.md#verification-and-release).
 
 ## Building for Production
 
-Use Go 1.26.0 or newer. Gojang's SQLite and PostgreSQL drivers build with
+Use the latest patch of a supported Go release (minimum 1.26.0). Gojang's SQLite and PostgreSQL drivers build with
 `CGO_ENABLED=0`, so the web, migration, and seed commands require no C compiler.
 The examples below use Bash. In PowerShell, set
 `$env:CGO_ENABLED = '0'` before running `go build`.
@@ -110,6 +110,44 @@ task build
 
 ## Environment Configuration
 
+### PostgreSQL release workflow
+
+Use PostgreSQL with versioned SQL for production deployments. Build both
+binaries from the same release tag or commit using a patched Go toolchain:
+
+```bash
+CGO_ENABLED=0 go build -o gojang-web ./app/cmd/web
+CGO_ENABLED=0 go build -o gojang-migrate ./app/cmd/migrate
+```
+
+1. Rehearse the upgrade on a restored copy of the previous release's database.
+   Confirm the expected migration history and that records survive. Take a
+   fresh backup and verify you can restore it before changing production.
+2. Give a single release job the target PostgreSQL URL and permission to
+   change the schema. Run `./gojang-migrate up`. Once the database is
+   initialized, use the same migration history for subsequent releases.
+3. When the job succeeds, start the new web instances with
+   `AUTO_MIGRATE=false` and the PostgreSQL URL for that same database. Each
+   instance checks the schema before serving requests. The web role can use
+   separate credentials with permissions for application queries and schema
+   inspection.
+4. Test a read and a write through the deployed application before completing
+   the rollout. Seed the first administrator separately on a fresh install.
+
+A rolling deployment requires both app versions to read and write against the
+migrated schema. Add compatible fields in one release, backfill and switch the
+application, and remove the old fields in a later release. Verify the startup
+schema check for both binaries if old instances may restart mid-rollout.
+Stop writes and schedule a maintenance window for changes that break the old
+application, such as a direct column rename.
+
+If a migration fails, stop the rollout and inspect the migration history.
+Keep the running version when the current schema still supports it. Rehearse
+any down migration and verify that it preserves data before using it in
+production. For an irreversible change, restore the verified backup with
+writes stopped and account for changes made since the backup. See the
+[backup steps](#backup-before-migration) and [PostgreSQL walkthrough](postgres-example.md).
+
 ### Production Environment Variables
 
 Create `.env` file (never commit to git!):
@@ -119,9 +157,11 @@ Create `.env` file (never commit to git!):
 DEVHOST=0.0.0.0
 PORT=8080
 DEBUG=false
+APP_BASE_URL=https://yourdomain.com
 ALLOWED_HOSTS=yourdomain.com,www.yourdomain.com
 
-# Database - PostgreSQL recommended for production
+# Database schema managed by the release job
+AUTO_MIGRATE=false
 DATABASE_URL=postgres://username:password@localhost:5432/gojang?sslmode=require
 
 # Session secret - generate with: openssl rand -base64 32
@@ -206,7 +246,8 @@ RUN go mod download
 # Copy source code
 COPY . .
 
-# Build binary
+# Build the web server and the release migration command
+RUN CGO_ENABLED=0 GOOS=linux go build -o gojang-migrate ./app/cmd/migrate
 RUN CGO_ENABLED=0 GOOS=linux go build -o gojang-app \
     -ldflags="-s -w" \
     ./app/cmd/web
@@ -224,8 +265,8 @@ RUN addgroup -g 1001 -S gojang && \
 # Set working directory
 WORKDIR /app
 
-# Copy binary from builder
-COPY --from=builder /app/gojang-app .
+# Copy binaries from builder
+COPY --from=builder /app/gojang-app /app/gojang-migrate ./
 
 # Templates, static assets, i18n files, and migrations are embedded in the binary.
 
@@ -240,7 +281,7 @@ EXPOSE 8080
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-    CMD wget --no-verbose --tries=1 --spider http://localhost:8080/ || exit 1
+    CMD wget --no-verbose --tries=1 --spider --header='X-Forwarded-Proto: https' http://localhost:8080/ || exit 1
 
 # Run
 CMD ["./gojang-app"]
@@ -270,6 +311,7 @@ services:
     environment:
       - PORT=8080
       - DEBUG=false
+      - AUTO_MIGRATE=false
       - DATABASE_URL=postgres://gojang:password@db:5432/gojang?sslmode=disable
       - SESSION_KEY=${SESSION_KEY}
     depends_on:
@@ -321,33 +363,22 @@ volumes:
   postgres-data:
 ```
 
-### Build and Run with Docker
+<span id="build-and-run-with-docker"></span>
+
+### Build and run with Docker Compose
+
+Use the following sequence for the first deployment and each release.
+Back up the database and review compatibility before running the migration.
 
 ```bash
-# Build image
-docker build -t gojang-app .
-
-# Run container
-docker run -d \
-  --name gojang \
-  -p 8080:8080 \
-  -e DATABASE_URL="sqlite:///app/data/app.db" \
-  -e SESSION_KEY="your-secret-key" \
-  -v $(pwd)/data:/app/data \
-  gojang-app
-
-# Or use docker-compose
-docker-compose up -d
-
-# View logs
-docker-compose logs -f app
-
-# Stop
-docker-compose down
-
-# Rebuild and restart
-docker-compose up -d --build
+docker compose build --pull app
+docker compose up -d --wait db
+docker compose run --rm --no-deps --entrypoint /app/gojang-migrate app up
+docker compose up -d app nginx
+docker compose logs -f app
 ```
+
+Run the web startup step after the one-off migration command succeeds.
 
 ### .dockerignore
 
@@ -458,19 +489,23 @@ sudo chown gojang:gojang /opt/gojang
 cd /opt/gojang
 
 # Upload binary (from local machine)
-# scp gojang-app gojang@your-server-ip:/opt/gojang/
+# scp gojang-app gojang-migrate gojang@your-server-ip:/opt/gojang/
 
-# Or clone and build on server
+# Or clone a release tag and build on the server
 git clone https://github.com/yourusername/your-gojang-app.git .
+# Set RELEASE_REF to the tag or commit selected for this release.
+git switch --detach "$RELEASE_REF"
 CGO_ENABLED=0 go build -o gojang-app ./app/cmd/web
+CGO_ENABLED=0 go build -o gojang-migrate ./app/cmd/migrate
 
 # Create .env file
 nano .env
 # Add production environment variables
 # Save and exit (Ctrl+X, Y, Enter)
 
-# Make binary executable
-chmod +x gojang-app
+# Apply versioned migrations once before starting the web service.
+# The web service .env sets AUTO_MIGRATE=false.
+./gojang-migrate up
 
 # Test run
 ./gojang-app
@@ -863,8 +898,8 @@ with `DATABASE_URL=sqlite://./dev.db`.
 Set `AUTO_MIGRATE=false` when versioned SQL owns the schema. Apply migrations
 against the target database once per release before starting the web processes.
 The web application checks the schema before serving requests. From the release
-source, use `go run ./app/cmd/migrate up` with `CGO_ENABLED=0`. To run migrations
-in a separate release job, build the full migration package.
+source, use `task migrate`. You can also build a standalone migration binary for
+a job that has access to the database.
 
 ```bash
 CGO_ENABLED=0 go build -o gojang-migrate ./app/cmd/migrate
@@ -872,11 +907,10 @@ CGO_ENABLED=0 go build -o gojang-migrate ./app/cmd/migrate
 ```
 
 The command uses the same `DATABASE_URL` as the web application and selects the
-embedded SQLite or PostgreSQL migrations. Back up the database and retain its
-applied files and migration history. Run the first-admin seed only after a fresh
-schema is ready. If the database was created with the stock v0.3.3 SQLite SQL
-migrations, follow the [legacy SQLite upgrade](./taskfile-guide.md#upgrade-legacy-sqlite).
-See the [migration command guide](https://github.com/gojangframework/gojang/blob/v0.5.0/app/cmd/migrate/README.md) for connection URLs.
+embedded SQLite or PostgreSQL migrations. Seed the first admin after a fresh
+schema is ready. For databases created by the stock v0.3.3 SQLite migrations,
+follow the [legacy SQLite upgrade](./taskfile-guide.md#upgrade-legacy-sqlite).
+See the [migration command guide](https://github.com/gojangframework/gojang/blob/9e71360c170ec0b4c70e3c6dcb4daa0bac9f0e8b/app/cmd/migrate/README.md) for connection URLs.
 
 ### Backup Before Migration
 
@@ -1016,7 +1050,7 @@ Production security essentials:
 - [ ] **SQL injection** prevention (use ORM, parameterized queries)
 - [ ] **XSS protection** (sanitize input, escape output)
 - [ ] **Secure cookies** (HttpOnly, Secure, SameSite)
-- [ ] **Strong passwords** enforced (bcrypt with cost 10+)
+- [ ] **Password complexity** enforced and passwords hashed with Argon2id
 - [ ] **Firewall** configured (allow only 22, 80, 443)
 - [ ] **Regular backups** scheduled
 - [ ] **Updates** automated (unattended-upgrades)

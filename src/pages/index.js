@@ -37,8 +37,8 @@ const adminScreenshots = [
   {
     label: 'Project grid',
     path: 'img/admin-projects-grid.png',
-    alt: 'Gojang admin grid with twelve demo projects and columns for status, team, due date, and whether each project is on track.',
-    caption: 'Edit project fields in the grid, or use the toolbar to filter and sort records.',
+    alt: 'Gojang admin grid with twelve demo projects and controls for searching, filtering, and sorting records.',
+    caption: 'Edit project fields in the grid, search configured text fields, or filter and sort records.',
   },
   {
     label: 'Record drawer',
@@ -51,7 +51,7 @@ const adminScreenshots = [
 function AdminShowcase() {
   const [selectedScreenshot, setSelectedScreenshot] = useState(0);
   const screenshot = adminScreenshots[selectedScreenshot];
-  const screenshotUrl = useBaseUrl(screenshot.path);
+  const screenshotUrl = useBaseUrl(`${screenshot.path}?v=${version}`);
 
   return (
     <section id="admin-workspace" className={styles.adminShowcase} aria-labelledby="admin-workspace-title">
@@ -61,8 +61,8 @@ function AdminShowcase() {
             <h2 id="admin-workspace-title">An Airtable-style admin workspace</h2>
             <p>
               <strong>Gojang automatically discovers your generated Ent models and displays their records.</strong>
-              {' '}Once the database schema is in place, staff can filter, sort, and edit data in the grid
-              or open a record drawer.
+              {' '}Once the database schema is in place, staff can search configured text fields, filter and
+              sort records, and edit data in the grid or a record drawer.
             </p>
           </div>
           <Link to="/docs/admin-workspace">
@@ -203,8 +203,6 @@ function CodeExample() {
 cd gojang
 cp .env.example .env
 # Set SESSION_KEY in .env to a generated secret.
-go mod download
-task schema-gen
 task run
 
 # After the server starts, open a second terminal in gojang:

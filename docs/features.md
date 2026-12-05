@@ -2,7 +2,7 @@
 id: features
 title: "Features Overview"
 sidebar_label: "Features"
-description: "Explore the features of Gojang v0.5.0."
+description: "Explore the features of Gojang v0.5.1."
 ---
 
 # Features Overview
@@ -25,7 +25,8 @@ description: "Explore the features of Gojang v0.5.0."
 
 - Gojang discovers models from your generated Ent client automatically. Their records appear in the staff workspace once the database schema is in place.
 - Airtable-style workspace at `/admin/t/{resource}` with grid views, record drawers, pagination, sorting, and related-record handling.
-- Optional registry overrides for field visibility, read-only fields, custom fields, hooks, and query modifiers.
+- Supported filters and sorts run in the database before pagination. Record search matches configured text fields, including user email and post subject and body.
+- Optional registry overrides for searchable fields, field visibility, read-only fields, custom fields, hooks, and query modifiers.
 
 See the [Admin Workspace guide](./admin-workspace.md) for screenshots and instructions for using the grid, record drawers, and related records.
 
@@ -46,4 +47,5 @@ Gojang includes agent-readable skills for common framework work: adding data mod
 
 - Amazon SES email delivery with SMTP fallback and configurable email queue settings.
 - Google Analytics integration for production pages.
+- A PostgreSQL release workflow that applies versioned migrations before the application starts and verifies the schema on startup.
 - Deployment guides for Docker, VPS, cloud platforms, distributed deployments, monitoring, backups, and security hardening.

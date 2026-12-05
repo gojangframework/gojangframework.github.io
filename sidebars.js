@@ -68,6 +68,7 @@ const sidebars = {
       label: 'Deployment & Operations',
       items: [
         'deployment-guide',
+        'postgres-example',
         'distributed-deployment',
         'logging-guide',
       ],

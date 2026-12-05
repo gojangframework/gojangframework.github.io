@@ -14,7 +14,7 @@ This comprehensive guide covers authentication and authorization in Gojang, from
 Gojang includes a complete authentication and authorization system with:
 - 🔐 Session-based authentication
 - 👥 User management
-- 🔒 Password hashing with bcrypt
+- 🔒 Password hashing with Argon2id
 - 🛡️ CSRF protection
 - 🎫 Token-based sessions
 - 🚪 Middleware-based access control
@@ -67,7 +67,7 @@ func (User) Fields() []ent.Field {
 
 **Field Explanations:**
 - `email` - Unique identifier for login
-- `password_hash` - Bcrypt hashed password (never store plaintext!)
+- `password_hash` - Argon2id password hash (never store plaintext!)
 - `is_active` - Allows disabling accounts without deletion
 - `is_staff` - Admin/staff permission flag
 - `last_login` - Track user activity
@@ -79,7 +79,9 @@ func (User) Fields() []ent.Field {
 
 ### Hashing Passwords
 
-Gojang uses bcrypt for password hashing with appropriate cost factor:
+Gojang uses Argon2id. Call the shared helpers so password hashes use the same
+parameters throughout the application. The defaults use 64 MiB of memory,
+three iterations, two lanes, a 16-byte salt, and a 32-byte key.
 
 ```go
 import "github.com/gojangframework/gojang/app/gojang/utils"
@@ -95,18 +97,6 @@ user := client.User.Create().
     SetEmail("user@example.com").
     SetPasswordHash(hash).
     Save(ctx)
-```
-
-**Implementation details:**
-```go
-// app/gojang/utils/password.go
-func HashPassword(password string) (string, error) {
-    bytes, err := bcrypt.GenerateFromPassword(
-        []byte(password), 
-        bcrypt.DefaultCost,  // Cost factor 10
-    )
-    return string(bytes), err
-}
 ```
 
 ### Verifying Passwords
@@ -126,29 +116,10 @@ if !match {
 // Password is valid, proceed with login
 ```
 
-**Implementation:**
-```go
-func CheckPassword(hash, password string) (bool, error) {
-    err := bcrypt.CompareHashAndPassword(
-        []byte(hash), 
-        []byte(password),
-    )
-    if err != nil {
-        if err == bcrypt.ErrMismatchedHashAndPassword {
-            return false, nil  // Wrong password
-        }
-        return false, err  // Other error
-    }
-    return true, nil  // Password matches
-}
-```
-
-**Security Best Practices:**
-- ✅ Never store plaintext passwords
-- ✅ Use bcrypt with cost factor 10-12
-- ✅ Mark password_hash field as `Sensitive()` in schema
-- ✅ Never log or expose password hashes
-- ✅ Always use constant-time comparison (bcrypt handles this)
+Mark the password hash as sensitive in the Ent schema. Keep plaintext passwords
+and password hashes out of responses and logs. Use
+[the shared password helpers](https://github.com/gojangframework/gojang/blob/9e71360c170ec0b4c70e3c6dcb4daa0bac9f0e8b/app/gojang/utils/password.go) for both hashing
+and verification.
 
 ---
 
@@ -233,7 +204,7 @@ the CSRF header. Native forms use their hidden token. Request-wide CSRF and
 rate-limit failures update the shared alert region. reCAPTCHA forms reset their
 submission state on `htmx:finally:request`, including after a failed request.
 
-See the [auth handler](https://github.com/gojangframework/gojang/blob/v0.5.0/app/gojang/http/handlers/auth.go) and
+See the [auth handler](https://github.com/gojangframework/gojang/blob/9e71360c170ec0b4c70e3c6dcb4daa0bac9f0e8b/app/gojang/http/handlers/auth.go) and
 [HTMX integration guide](htmx-patterns.md#validation-and-failures).
 
 ---
@@ -246,7 +217,7 @@ See the [auth handler](https://github.com/gojangframework/gojang/blob/v0.5.0/app
 and adds the user to the request context. For missing sign-in or email
 verification, an HTMX request receives HTTP 401 with `HX-Redirect` to
 `/login` or `/register-verify-email`. Native navigation receives HTTP 303 for
-those redirects. Use the [middleware implementation](https://github.com/gojangframework/gojang/blob/v0.5.0/app/gojang/http/middleware/auth.go)
+those redirects. Use the [middleware implementation](https://github.com/gojangframework/gojang/blob/9e71360c170ec0b4c70e3c6dcb4daa0bac9f0e8b/app/gojang/http/middleware/auth.go)
 when changing this flow.
 
 **Usage:**
@@ -571,7 +542,7 @@ r.Use(RequireRole("admin", "moderator"))
 
 ### ✅ DO
 
-1. **Always hash passwords** with bcrypt
+1. **Hash passwords** with the shared Argon2id helper
    ```go
    hash, _ := utils.HashPassword(password)
    ```

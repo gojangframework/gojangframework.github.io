@@ -671,6 +671,11 @@ requests. Use deterministic held responses when testing request ordering.
 See [HTMX migration verification](htmx4-migration.md#verification-and-release)
 for deployment checks.
 
+The framework runs all three browser projects in CI. The PostgreSQL job also
+checks migration and admin query behavior, including an upgrade from v0.5.0 with
+existing records. Use the [PostgreSQL walkthrough](./postgres-example.md) to
+rehearse the upgrade locally.
+
 ## Test Fixtures and Helpers
 
 ### Reusable Test Setup
