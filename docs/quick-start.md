@@ -2,7 +2,7 @@
 id: quick-start
 title: "Quick Start Guide"
 sidebar_label: "Quick Start"
-description: "Clone, configure, and run Gojang v0.5.0 with its bundled SQLite driver."
+description: "Clone, configure, and run Gojang with its bundled SQLite driver."
 ---
 
 # Quick Start Guide
@@ -18,12 +18,12 @@ go install github.com/go-task/task/v3/cmd/task@latest
 
 ## Run Gojang
 
-Clone the release and copy the example configuration.
+Clone the Gojang repository and copy the example configuration.
 
 **Bash**
 
 ```bash
-git clone --branch v0.5.0 https://github.com/gojangframework/gojang
+git clone https://github.com/gojangframework/gojang
 cd gojang
 cp .env.example .env
 openssl rand -base64 32
@@ -32,7 +32,7 @@ openssl rand -base64 32
 **PowerShell**
 
 ```powershell
-git clone --branch v0.5.0 https://github.com/gojangframework/gojang
+git clone https://github.com/gojangframework/gojang
 Set-Location gojang
 Copy-Item .env.example .env
 $secretBytes = New-Object byte[] 32

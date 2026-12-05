@@ -35,4 +35,4 @@ go install github.com/air-verse/air@latest
 
 ## Project Setup
 
-Follow the [Quick Start](./quick-start.md#run-gojang) to clone `v0.5.0`, configure `.env`, and run the app. The [Taskfile Commands Guide](./taskfile-guide.md) covers builds, tests, and database migrations.
+Follow the [Quick Start](./quick-start.md#run-gojang) to clone Gojang, configure `.env`, and run the app. The [Taskfile Commands Guide](./taskfile-guide.md) covers builds, tests, and database migrations.

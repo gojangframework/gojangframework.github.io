@@ -199,7 +199,7 @@ function CodeExample() {
               Use Go 1.26.0 or newer and Task. The default SQLite setup runs without a C compiler.
             </p>
             <pre>
-              <code>{`git clone --branch v${version} https://github.com/gojangframework/gojang
+              <code>{`git clone https://github.com/gojangframework/gojang
 cd gojang
 cp .env.example .env
 # Set SESSION_KEY in .env to a generated secret.
