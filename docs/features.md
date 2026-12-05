@@ -23,9 +23,9 @@ description: "Explore the features of Gojang v0.5.0."
 
 ## Admin Workspace
 
-- Registry-driven admin panel for generated Ent models.
+- Gojang discovers models from your generated Ent client automatically. Their records appear in the staff workspace once the database schema is in place.
 - Airtable-style workspace at `/admin/t/{resource}` with grid views, record drawers, pagination, sorting, and related-record handling.
-- Admin overrides for field visibility, read-only fields, custom fields, hooks, and query modifiers.
+- Optional registry overrides for field visibility, read-only fields, custom fields, hooks, and query modifiers.
 
 See the [admin workspace screenshots](/#admin-workspace) for a project grid and record drawer with demo data.
 
