@@ -1,7 +1,7 @@
 // Docusaurus config for Gojang docs
 module.exports = {
   title: 'Gojang Framework',
-  tagline: 'An AI-native, batteries-included web framework for Go and HTMX',
+  tagline: 'A data-friendly, AI-native web framework for Go and HTMX',
   url: 'https://gojangframework.github.io',
   baseUrl: '/',
   onBrokenLinks: 'throw',

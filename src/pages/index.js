@@ -16,7 +16,10 @@ function HomepageHeader() {
       <div className="container">
         <p className={styles.version}>v{version} documentation</p>
         <h1 className="hero__title">{siteConfig.title}</h1>
-        <p className="hero__subtitle">{siteConfig.tagline}</p>
+        <p className={clsx('hero__subtitle', styles.heroSubtitle)}>{siteConfig.tagline}</p>
+        <p className={styles.heroDescription}>
+          Define models with Ent and manage their records in Gojang’s Airtable-style admin workspace.
+        </p>
         <div className={styles.buttons}>
           <Link className="button button--secondary button--lg" to="/docs/quick-start">
             Get Started
@@ -227,8 +230,8 @@ export default function Home() {
   const {siteConfig} = useDocusaurusContext();
   return (
     <Layout
-      title={`${siteConfig.title} - AI-native Go and HTMX framework`}
-      description="Gojang is an AI-native, batteries-included web framework for Go and HTMX with auth, admin, Ent, HTMX, security, and production guidance.">
+      title={`${siteConfig.title} - Data-friendly Go and HTMX framework`}
+      description="Gojang is a data-friendly, AI-native web framework for Go and HTMX with type-safe Ent models and a built-in admin workspace.">
       <HomepageHeader />
       <main>
         <AdminShowcase />
