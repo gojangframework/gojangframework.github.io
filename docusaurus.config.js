@@ -121,7 +121,7 @@ module.exports = {
         {
           title: 'More',
           items: [
-            {label: 'Security', to: 'docs/SECURITY-SUMMARY'},
+            {label: 'Security', to: '/docs/security-summary'},
             {label: 'Rate Limiting', to: 'docs/rate-limiting-guide'},
             {label: 'Project Structure', to: 'docs/project-structure'},
             {label: 'Architecture', to: 'docs/architecture-separation'},

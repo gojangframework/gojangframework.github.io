@@ -4,6 +4,7 @@ title: "Distributed Deployment and Load Balancing"
 sidebar_label: "Distributed Deployment"
 description: "Run Gojang across multiple instances with load balancing, shared sessions, and high availability patterns."
 ---
+
 # Distributed Deployment & Load Balancing Guide
 
 ## Overview
@@ -20,6 +21,11 @@ Gojang applications can be deployed across multiple servers with load balancing 
 1. **PostgreSQL database** (not SQLite) - Shared database for all instances
 2. **Persistent session storage** (Redis or database-backed) - Share sessions across instances
 3. **Load balancer** (Nginx, HAProxy, or cloud load balancer) - Distribute traffic
+
+For versioned SQL deployments, apply the PostgreSQL migrations once per release
+and set `AUTO_MIGRATE=false` on all app instances. The migration command and web
+binary both build with `CGO_ENABLED=0`. See the
+[deployment guide](deployment-guide.md#versioned-sql-migration).
 
 ---
 
@@ -814,6 +820,7 @@ Before going distributed:
 - [ ] **Configure load balancer** (Nginx, HAProxy, or cloud LB)
 - [ ] **Use environment variables** for all configuration
 - [ ] **Set same SESSION_KEY** on all instances
+- [ ] **Test HTMX form submissions through the load balancer** using the shared CSRF handling. See the [security summary](./SECURITY-SUMMARY.md#csrf-protection).
 - [ ] **Test session persistence** across instances
 - [ ] **Test database connectivity** from all instances
 - [ ] **Configure monitoring** and alerting

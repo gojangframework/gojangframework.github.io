@@ -4,9 +4,10 @@ title: "Gojang Documentation Index"
 sidebar_label: "Documentation Index"
 description: "Overview of Gojang documentation, architecture, tutorials, advanced guides, workflows, and quick links."
 ---
+
 # Gojang Documentation
 
-Welcome to the Gojang framework documentation! This guide will help you build modern web applications with Go and HTMX.
+Welcome to the Gojang v0.5.0 documentation. This guide covers building web applications with Go and HTMX 4.
 
 ## Core Concepts
 
@@ -94,14 +95,14 @@ Perfect for:
 
 ### 4. [HTMX Integration Patterns](./htmx-patterns.md)
 
-**Master HTMX patterns for building dynamic, interactive user interfaces**
+**Build dynamic interfaces with the bundled HTMX 4.0.2 runtime**
 
 Perfect for:
 - Modal dialogs
 - Form submissions
 - CRUD operations
 - Dynamic content loading
-- Real-time updates
+- Updating a list and editor from one response
 
 **Topics covered:**
 - Core HTMX attributes
@@ -111,10 +112,12 @@ Perfect for:
 - Partial templates
 - Event handling
 - Response headers
-- Authentication with HTMX
+- Validation, error targets, authentication redirects, and browser tests
 - Best practices
 
 **Time:** ~15-20 minutes to read, lifetime to master
+
+If you're upgrading an existing app, start with the [HTMX 4 migration guide](./htmx4-migration.md).
 
 ---
 
@@ -463,26 +466,28 @@ if user == nil {
 ### Form Validation
 
 ```go
-var form forms.MyForm
-if err := forms.Decode(r, &form); err != nil {
-    // Handle decode error
+if err := r.ParseForm(); err != nil {
+    h.Renderer.RenderError(w, r, http.StatusBadRequest, "Invalid form data")
+    return
 }
 
-if err := forms.Validate(r.Context(), &form); err != nil {
-    // Handle validation errors
+form := forms.PostForm{
+    Subject: r.PostForm.Get("subject"),
+    Body:    r.PostForm.Get("body"),
+}
+if errors := forms.Validate(form); len(errors) > 0 {
+    // Render the populated editor with HTTP 422.
 }
 ```
 
 ### HTMX Partial Response
 
 ```go
-if r.Header.Get("HX-Request") == "true" {
-    // Return just the fragment
-    h.Renderer.Render(w, r, "partial.html", data)
-} else {
-    // Return full page
-    h.Renderer.Render(w, r, "full.html", data)
-}
+// An endpoint dedicated to fragments always returns a partial.
+h.Renderer.RenderPartial(w, r, "posts/list.partial.html", data)
+
+// A page endpoint lets the renderer negotiate the response from the request.
+h.Renderer.Render(w, r, "posts/index.html", data)
 ```
 
 ---
@@ -501,8 +506,12 @@ if r.Header.Get("HX-Request") == "true" {
 
 ### 2. Running the App
 
+Use Go 1.26 or newer. Task disables cgo for the standard development commands.
+For direct Go commands in PowerShell, use `$env:CGO_ENABLED = '0'`.
+
 ```bash
 # Development (basic)
+export CGO_ENABLED=0
 go run ./app/cmd/web
 
 # Development with live reload (recommended)
@@ -514,8 +523,8 @@ task run              # Build and run
 task test             # Run tests
 
 # Build for production
-go build -o app ./app/cmd/web
-./app
+go build -o bin/web ./app/cmd/web
+./bin/web
 ```
 
 **To enable live reload (recommended for development):**
@@ -525,31 +534,27 @@ Install Air:
 go install github.com/air-verse/air@latest
 ```
 
-Then run:
-```bash
-task dev
-# or
-air
-```
-
-Air will automatically restart your server when you save changes to your Go files!
+Run `task dev` to select the appropriate Air configuration for your platform
+and restart the server when Go files change.
 
 ### 3. Database Migrations
 
-Auto-migration runs on startup, but you can also use the migrate commands:
+By default, Ent manages the schema on web startup. For a database managed by
+versioned SQL, set `AUTO_MIGRATE=false` and apply the migrations before startup.
 
 ```bash
 # Apply all pending migrations
-task migrate
+go run ./app/cmd/migrate up
 
 # Rollback last migration
-task migrate-down
+go run ./app/cmd/migrate down
 
-# Create a new migration
+# Create a new SQLite or PostgreSQL migration
 task migrate-create name=add_new_table
+task migrate-create name=add_new_table dialect=postgres
 ```
 
-See the [Taskfile Commands Guide](./taskfile-guide.md) for detailed migration documentation.
+Set `CGO_ENABLED=0` for direct migration commands. See the [Taskfile Commands Guide](./taskfile-guide.md#database-migration-commands) for database workflows and legacy SQLite upgrades.
 
 ### 4. Testing
 
@@ -581,11 +586,11 @@ go vet ./...
 # Update dependencies
 go mod tidy
 
-# Build
-go build -o web.exe ./app/cmd/web
+# Build for the current platform
+task build
 
 # Run
-./web.exe
+task run
 ```
 
 ---
@@ -602,9 +607,12 @@ DEBUG=true
 
 # Database
 DATABASE_URL=sqlite://./dev.db
+AUTO_MIGRATE=true
 
 # Session
 SESSION_KEY=your-secret-key-here
+
+# Security
 ```
 
 ---
@@ -685,7 +693,7 @@ SESSION_KEY=your-secret-key-here
 3. **Check documentation**:
    - [Go Templates](https://pkg.go.dev/html/template)
    - [Ent ORM](https://entgo.io/docs/getting-started)
-   - [HTMX](https://htmx.org/docs)
+   - [HTMX 4 documentation](https://four.htmx.org/docs/)
    - [Chi Router](https://github.com/go-chi/chi)
 4. **Open an issue** on GitHub
 

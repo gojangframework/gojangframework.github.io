@@ -23,7 +23,7 @@ Use this skill for authentication, authorization, sessions, email verification, 
 - Use Gojang password utilities instead of custom password logic.
 - Keep logout as POST-only.
 - Use generic login and forgot-password responses to avoid account enumeration.
-- Preserve CSRF protection and HTMX auth-failure behavior.
+- Keep the shared CSRF bootstrap in both layouts. Preserve `HX-Redirect` for auth redirects and direct CSRF or rate-limit errors to the [shared error region](../htmx-patterns.md#validation-and-failures).
 - Keep admin mounted under `/admin` and staff-only.
 
 ## Email And reCAPTCHA

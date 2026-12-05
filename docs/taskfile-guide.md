@@ -4,11 +4,15 @@ title: "Taskfile Commands Guide"
 sidebar_label: "Taskfile Commands"
 description: "Use Gojang Task commands for development, builds, tests, migrations, seeding, schema generation, and operations."
 ---
+
 # Taskfile Commands Guide
 
 This guide provides documentation for the Taskfile commands available in the Gojang framework. Task is a cross-platform task runner and build tool that replaces Make.
 
 ## Prerequisites
+
+Use Go 1.26.0 or newer. Task sets `CGO_ENABLED=0`. For direct Go commands, use
+`export CGO_ENABLED=0` in Bash or `$env:CGO_ENABLED = '0'` in PowerShell.
 
 Install Task (if not already installed):
 
@@ -40,102 +44,74 @@ Run `task --list` to see all available tasks.
 
 ## Database Migration Commands
 
-### task migrate
+Choose one schema workflow per new database. Use `AUTO_MIGRATE=true` (the default)
+to let Ent create and update the schema at web startup. For versioned SQL, set
+`AUTO_MIGRATE=false` and apply migrations before starting the web server or
+seeding the first admin. The web server checks the schema at startup. SQLite
+and PostgreSQL have separate baselines that match the Ent schema. The CLI
+selects the baseline using `DATABASE_URL`. See the [migration command reference](https://github.com/gojangframework/gojang/blob/v0.5.0/app/cmd/migrate/README.md)
+for URL examples.
 
-Applies all pending database migrations.
+In `v0.5.0`, the `task migrate` and `task migrate-down` wrappers execute only
+`main.go`, which leaves out the legacy SQLite helper. Run the full Go package
+with `CGO_ENABLED=0` as shown below.
 
-**Usage:**
+<span id="task-migrate"></span>
+
+### Apply pending migrations
+
 ```bash
-task migrate
+go run ./app/cmd/migrate up
 ```
 
-**Output:**
-- `✅ All migrations applied successfully` - All pending migrations were applied
-- `✅ No pending migrations` - Database is already up to date
+<span id="task-migrate-down"></span>
 
-**Example:**
+### Roll back the latest migration
+
 ```bash
-$ task migrate
-task: [migrate] go run ./app/cmd/migrate/main.go up
-✅ All migrations applied successfully
+go run ./app/cmd/migrate down
 ```
 
----
+The down migration can remove data. Test it on a copy of the database and
+verify the backup before running it against a deployment database.
 
-### task migrate-down
+### Upgrade legacy SQLite
 
-Rolls back the last applied migration.
+Use this procedure for a SQLite database at version 1 or 2 of the stock
+Gojang v0.3.3 SQL migrations. Stop the app, take a backup, and rehearse the
+upgrade on a copy. Set `DATABASE_URL` to the database you intend to upgrade
+and set `CGO_ENABLED=0` in your shell.
 
-**Usage:**
 ```bash
-task migrate-down
+go run ./app/cmd/migrate upgrade-legacy-sqlite
+go run ./app/cmd/migrate up
 ```
 
-**Output:**
-- `✅ Last migration rolled back successfully` - Migration was rolled back
-- `⚠️  No migrations to rollback` - No migrations to rollback
-- `⚠️  No migrations to rollback (database is empty)` - Database has no migration history
-
-**Example:**
-```bash
-$ task migrate-down
-task: [migrate-down] go run ./app/cmd/migrate/main.go down
-✅ Last migration rolled back successfully
-```
-
-**Warning:** Use with caution in production environments. This will drop tables and lose data.
+The upgrade preserves account data, assigns UUIDs to users, and records version
+1 of the current SQLite migration history. The command rejects dirty migration
+histories and customized schemas. For a return to the legacy schema, restore the
+backup. If your app uses its own SQL migrations, retain its applied files and
+history and create app-specific migrations for any needed schema changes.
 
 ---
 
 ### task migrate-create
 
-Creates a new migration file pair (up and down).
+Creates an up and down SQL file in the selected database dialect's directory.
+Install the standalone `migrate` command first. Its `create` command needs no
+database build tags.
 
-**Usage:**
 ```bash
-task migrate-create name=<migration_name>
+go install github.com/golang-migrate/migrate/v4/cmd/migrate@v4.19.0
+task migrate-create name=add_products
+task migrate-create name=add_products dialect=postgres
 ```
 
-**Parameters:**
-- `name` - Name for the migration (e.g., `add_products_table`, `add_user_status_field`)
-
-**Output:**
-Creates two files in `app/gojang/models/migrations/`:
-- `NNNNNN_<name>.up.sql` - Migration to apply changes
-- `NNNNNN_<name>.down.sql` - Migration to rollback changes
-
-**Example:**
-```bash
-$ task migrate-create name=add_products_table
-task: [migrate-create] migrate create -ext sql -dir app/gojang/models/migrations -seq add_products_table
-/home/runner/work/gojang-dev/gojang-dev/app/gojang/models/migrations/000002_add_products_table.up.sql
-/home/runner/work/gojang-dev/gojang-dev/app/gojang/models/migrations/000002_add_products_table.down.sql
-```
-
-**Next Steps:**
-1. Edit the `.up.sql` file to add your schema changes
-2. Edit the `.down.sql` file to add the rollback logic
-3. Run `task migrate` to apply the new migration
-
-**Example Migration Files:**
-
-`000002_add_products_table.up.sql`:
-```sql
-CREATE TABLE IF NOT EXISTS products (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL,
-    description TEXT,
-    price REAL NOT NULL,
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE INDEX IF NOT EXISTS idx_products_name ON products(name);
-```
-
-`000002_add_products_table.down.sql`:
-```sql
-DROP TABLE IF EXISTS products;
-```
+SQLite is the default dialect. The files go under
+`app/gojang/models/migrations/sqlite/` or `app/gojang/models/migrations/postgres/`.
+Write SQL for the selected backend and match the generated Ent schema. Commit
+both migration files and test applying and rolling them back on a development
+database managed by versioned SQL.
 
 ---
 
@@ -161,6 +137,21 @@ Run tests.
 ```bash
 task test
 ```
+
+### task test-ui
+
+Run the HTMX browser suite on Chromium, Firefox, and WebKit. Install the
+test dependencies and browser binaries on first use.
+
+```bash
+npm ci
+npx playwright install
+task test-ui
+```
+
+The fixture uses a disposable SQLite database and stubs email and reCAPTCHA.
+Use `npm run test:ui -- --project=chromium` for a focused run after setting
+`CGO_ENABLED=0` in your shell.
 
 ### task seed
 Seed database with initial admin login.
@@ -192,102 +183,33 @@ task run
 
 ---
 
-## Migration Workflow
+<span id="migration-workflow"></span>
+<span id="tips-and-best-practices"></span>
 
-### 1. Creating a New Migration
+## Versioned Migration Workflow
 
-When you need to add or modify database schema:
+1. Update `app/schema/`, run `task schema-gen`, and generate a migration pair for each backend your app supports.
+2. Write and review the SQL. Follow the existing initial migration for that dialect, including UUIDs and indexes.
+3. Run `go run ./app/cmd/migrate up` against a disposable test database. Test `down`, then apply `up` again.
+4. Back up the target database before deployment. Apply `up` once before starting the new web processes with `AUTO_MIGRATE=false`.
 
-```bash
-# Create migration files
-task migrate-create name=add_email_verification
+Keep applied migration files stable. Commit a new pair for each subsequent schema change.
+For SQLite backups you can optionally use the standalone `sqlite3` shell with
+`sqlite3 app.db ".backup backup.db"`. PostgreSQL has `pg_dump`.
 
-# Edit the generated files
-# - app/gojang/models/migrations/NNNNNN_add_email_verification.up.sql
-# - app/gojang/models/migrations/NNNNNN_add_email_verification.down.sql
+### Inspecting a migration version
 
-# Apply the migration
-task migrate
-```
-
-### 2. Rolling Back a Migration
-
-If something goes wrong or you need to undo changes:
+For version or dirty-state inspection, install the standalone migration CLI
+with the relevant pure Go drivers. The build tags are `sqlite` and `postgres`.
 
 ```bash
-# Rollback the last migration
-task migrate-down
-
-# Fix the migration files if needed
-# Then reapply
-task migrate
+go install -tags 'sqlite postgres' github.com/golang-migrate/migrate/v4/cmd/migrate@v4.19.0
+migrate -path app/gojang/models/migrations/sqlite -database "sqlite://app.db" version
 ```
 
-### 3. Development to Production
-
-**Development:**
-- Use `task migrate` to apply migrations
-- Test thoroughly
-- Commit migration files to version control
-
-**Production:**
-- Pull latest code with migration files
-- Run `task migrate` to apply new migrations
-- Backup database before running migrations!
-
----
-
-## Tips and Best Practices
-
-### Migration Best Practices
-
-1. **Always create both up and down migrations** - This allows you to rollback if needed
-
-2. **Use IF EXISTS / IF NOT EXISTS** - Makes migrations idempotent and safer to rerun
-
-3. **Test migrations locally first** - Always test on a development database before production
-
-4. **Backup before migrating** - Especially in production environments
-   ```bash
-   # SQLite backup
-   sqlite3 app.db ".backup backup.db"
-   
-   # PostgreSQL backup
-   pg_dump -U gojang gojang > backup.sql
-   ```
-
-5. **Never modify existing migrations** - Once a migration is applied, create a new one to make changes
-
-6. **Use sequential naming** - The `migrate-create` command automatically creates sequential numbers
-
-7. **Keep migrations small and focused** - One logical change per migration
-
-### Troubleshooting
-
-**Problem:** `migrate` command not found when running `task migrate-create`
-
-**Solution:** Install golang-migrate CLI:
-```bash
-go install -tags 'sqlite3' github.com/golang-migrate/migrate/v4/cmd/migrate@latest
-```
-
-**Problem:** Migration fails with "dirty database"
-
-**Solution:** This happens when a migration partially fails. You can force the version:
-```bash
-# Check current version
-migrate -path app/gojang/models/migrations -database "sqlite://app.db" version
-
-# Force to a specific version (use with caution!)
-migrate -path app/gojang/models/migrations -database "sqlite://app.db" force VERSION
-```
-
-**Problem:** Need to see migration status
-
-**Solution:** You can use the migrate CLI directly:
-```bash
-migrate -path app/gojang/models/migrations -database "sqlite://app.db" version
-```
+Use the `postgres` directory and PostgreSQL URL for a PostgreSQL database. If
+a database is marked dirty, inspect and repair the schema before using the CLI's
+`force VERSION` command. `force` sets the recorded version without running SQL.
 
 ---
 

@@ -16,6 +16,7 @@ Use this skill when changing the staff-only admin workspace, model overrides, ad
 4. Prefer registry configuration over model-specific admin handlers.
 5. Change admin templates only for generic behavior shared by resources.
 6. Run `go test ./app/gojang/admin`, then `go test ./...`.
+7. For grid or drawer interactions, use the [HTMX response patterns](../htmx-patterns.md#multi-target-success-responses) and run `task test-ui`.
 
 ## Registry Capabilities
 

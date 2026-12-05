@@ -57,6 +57,7 @@ const sidebars = {
       label: 'Rendering & HTMX',
       items: [
         'htmx-patterns',
+        'htmx4-migration',
         'html-renderer-guide',
         'rendering-primitives-guide',
       ],

@@ -2,40 +2,63 @@
 id: quick-start
 title: "Quick Start Guide"
 sidebar_label: "Quick Start"
-description: "Clone, configure, and run a Gojang v0.3.2 application."
+description: "Clone, configure, and run Gojang v0.5.0 with its bundled SQLite driver."
 ---
 
 # Quick Start Guide
 
 ## Prerequisites
 
-- Go installed locally.
-- Task installed for the recommended workflow.
-- Air installed if you want live reload during development.
+- Go 1.26.0 or newer.
+- Git and [Task](./installation.md#task).
 
 ```bash
 go install github.com/go-task/task/v3/cmd/task@latest
-go install github.com/air-verse/air@latest
 ```
 
 ## Run Gojang
 
+Clone the release and copy the example configuration.
+
+**Bash**
+
 ```bash
-git clone https://github.com/gojangframework/gojang
+git clone --branch v0.5.0 https://github.com/gojangframework/gojang
 cd gojang
 cp .env.example .env
+openssl rand -base64 32
+```
+
+**PowerShell**
+
+```powershell
+git clone --branch v0.5.0 https://github.com/gojangframework/gojang
+Set-Location gojang
+Copy-Item .env.example .env
+$secretBytes = New-Object byte[] 32
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($secretBytes)
+$rng.Dispose()
+[Convert]::ToBase64String($secretBytes)
+```
+
+Paste the generated value into `SESSION_KEY` in `.env`, then run these commands in either shell.
+
+```bash
 go mod download
 task schema-gen
-task dev
+task run
 ```
 
 Visit `http://localhost:8080`.
 
-The development database is created from `DATABASE_URL`, and Gojang runs auto-migrations on startup.
+The default `DATABASE_URL=sqlite://./dev.db` uses the bundled pure-Go SQLite driver. `AUTO_MIGRATE=true` lets Ent initialize the schema on first startup. To use versioned SQL instead, set `AUTO_MIGRATE=false` and follow the [database migration instructions](./taskfile-guide.md#database-migration-commands) before starting the app.
+
+For live reload, [install Air](./installation.md#air) and run `task dev` in place of `task run`.
 
 ## Create The First Admin
 
-Run the seed task to create the first admin account:
+After the server has started and the schema is ready, open a second terminal in the project directory and run the seed task. Sign in with the new account and visit `/admin`.
 
 ```bash
 task seed
@@ -44,10 +67,10 @@ task seed
 ## Useful Commands
 
 ```bash
+task run          # Build and run the web server
 task dev          # Run server with live reload
 task build        # Build the web binary
 task test         # Generate models and run tests
-task migrate      # Run SQL migrations up
 task seed         # Seed the initial admin login
 task schema-gen   # Generate Ent code from app/schema
 ```

@@ -4,6 +4,7 @@ title: "Creating Static Pages"
 sidebar_label: "Creating Static Pages"
 description: "Add public pages to a Gojang app without creating a new data model."
 ---
+
 # Creating Static Pages (No Data Model)
 
 This guide shows you how to add simple static pages to your Gojang application, such as an About page, Contact page, or Terms of Service page.
@@ -73,7 +74,7 @@ The template automatically inherits from `base.html`, which includes:
 - ✅ Footer
 - ✅ All CSS/JS dependencies
 - ✅ Flash messages
-- ✅ HTMX integration
+- ✅ Embedded HTMX 4 and the shared request bootstrap
 
 ---
 
@@ -321,6 +322,10 @@ Find the navigation section and add your link:
 
 Want to make your static page interactive? Add HTMX attributes!
 
+The base layout already loads HTMX 4. Put `hx-target` and `hx-swap` on the
+requesting element. If your route only serves a fragment, render it with
+`RenderPartial`. See the [HTMX integration guide](./htmx-patterns.md).
+
 ### Example: Dynamic Content Loading
 
 ```html
@@ -347,26 +352,27 @@ Want to make your static page interactive? Add HTMX attributes!
 {{end}}
 ```
 
-Then create a handler that returns just the HTML fragment:
+Create `app/views/templates/team.partial.html`.
+
+```html
+<div class="team-grid">
+    <div class="card">John Doe - CEO</div>
+    <div class="card">Jane Smith - CTO</div>
+    <div class="card">Bob Johnson - Designer</div>
+</div>
+```
+
+Add a handler and register it alongside the About route.
 
 ```go
 func (h *PageHandler) AboutTeam(w http.ResponseWriter, r *http.Request) {
-	// Return just the fragment, not the full page
-	w.Write([]byte(`
-		<div class="team-grid">
-			<div class="card">John Doe - CEO</div>
-			<div class="card">Jane Smith - CTO</div>
-			<div class="card">Bob Johnson - Designer</div>
-		</div>
-		<style>
-			.team-grid {
-				display: grid;
-				grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-				gap: 1rem;
-			}
-		</style>
-	`))
+	if err := h.Renderer.RenderPartial(w, r, "team.partial.html", nil); err != nil {
+		h.Renderer.RenderError(w, r, http.StatusInternalServerError, "Failed to load the team")
+	}
 }
+
+// In PageRoutes:
+// r.Get("/about/team", handler.AboutTeam)
 ```
 
 ---

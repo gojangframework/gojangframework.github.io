@@ -10,26 +10,27 @@ Use this skill for operational workflows: local runs, tests, migrations, seeds, 
 
 ## Core Commands
 
-Prefer Task when it is available:
+Use Go 1.26.0 or newer. Task sets `CGO_ENABLED=0` for the bundled SQLite driver.
 
 ```bash
+task run
 task dev
 task build
 task test
 task schema-gen
-task migrate
-task migrate-down
 task seed
 ```
 
-Plain Go fallbacks:
+Set `CGO_ENABLED=0` in your shell for direct Go commands. In v0.5.0 use the
+full migration package for `up` and `down`.
 
 ```bash
 go run ./app/cmd/web
 go build -o bin/web ./app/cmd/web
 go test ./...
 go generate ./app/gojang/models
-go run ./app/cmd/migrate/main.go up
+go run ./app/cmd/migrate up
+go run ./app/cmd/migrate down
 go run ./app/cmd/seed
 ```
 
@@ -39,7 +40,10 @@ go run ./app/cmd/seed
 2. Use [Taskfile Commands](../taskfile-guide.md), [Testing Best Practices](../testing-best-practices.md), [Deployment Guide](../deployment-guide.md), and [Logging Guide](../logging-guide.md) as references.
 3. Run the narrowest useful test first.
 4. Run `go test ./...` before finishing code changes.
+5. For HTMX changes, run `npm ci`, `npx playwright install`, and `task test-ui` in the framework checkout.
 
 ## Environment Notes
 
 Local config comes from `.env`, with `.env.example` as the template. SQLite and PostgreSQL are supported through `DATABASE_URL`. Auth email links use `APP_BASE_URL`. Email delivery uses SES first when configured, SMTP as fallback, and no email service when neither provider is configured.
+
+Seed the first admin after Ent startup or after the [versioned migrations](../taskfile-guide.md#database-migration-commands) have initialized the schema.

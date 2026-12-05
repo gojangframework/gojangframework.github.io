@@ -3,14 +3,17 @@ import clsx from 'clsx';
 import Link from '@docusaurus/Link';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
+import packageInfo from '../../package.json';
 import styles from './index.module.css';
+
+const {version} = packageInfo;
 
 function HomepageHeader() {
   const {siteConfig} = useDocusaurusContext();
   return (
     <header className={clsx('hero hero--primary', styles.heroBanner)}>
       <div className="container">
-        <p className={styles.version}>v0.3.2 documentation</p>
+        <p className={styles.version}>v{version} documentation</p>
         <h1 className="hero__title">{siteConfig.title}</h1>
         <p className="hero__subtitle">{siteConfig.tagline}</p>
         <div className={styles.buttons}>
@@ -19,6 +22,9 @@ function HomepageHeader() {
           </Link>
           <Link className="button button--outline button--lg" to="/docs/ai-skills/overview">
             AI Skills
+          </Link>
+          <Link className="button button--outline button--lg" to="/docs/htmx4-migration">
+            Upgrade to HTMX 4
           </Link>
         </div>
       </div>
@@ -46,11 +52,11 @@ const FeatureList = [
     ),
   },
   {
-    title: 'HTMX first',
+    title: 'Built-in HTMX 4',
     description: (
       <>
-        Build dynamic interfaces with Go templates, partial rendering, reusable
-        components, and small server-rendered HTMX responses.
+        Build server-rendered interfaces with Go templates and locally bundled
+        HTMX 4.0.2. Update post lists and admin grids with partials and morphing.
       </>
     ),
   },
@@ -115,16 +121,19 @@ function CodeExample() {
         <div className="row">
           <div className="col">
             <h2>Run Gojang locally</h2>
-            <p>Clone, configure, generate models, and start the dev server.</p>
+            <p>
+              Use Go 1.26.0 or newer and Task. The default SQLite setup runs without a C compiler.
+            </p>
             <pre>
-              <code>{`git clone https://github.com/gojangframework/gojang
+              <code>{`git clone --branch v${version} https://github.com/gojangframework/gojang
 cd gojang
 cp .env.example .env
+# Set SESSION_KEY in .env to a generated secret.
 go mod download
 task schema-gen
-task dev
+task run
 
-# Seed the first admin account when ready
+# After the server starts, open a second terminal in gojang:
 task seed`}</code>
             </pre>
             <div className={styles.codeActions}>
