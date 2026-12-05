@@ -65,8 +65,8 @@ function AdminShowcase() {
               or open a record drawer.
             </p>
           </div>
-          <Link to="/docs/quick-start-data-model#step-7-confirm-admin-auto-discovery">
-            Build with your own data <span aria-hidden="true">→</span>
+          <Link to="/docs/admin-workspace">
+            Explore admin features <span aria-hidden="true">→</span>
           </Link>
         </div>
 
