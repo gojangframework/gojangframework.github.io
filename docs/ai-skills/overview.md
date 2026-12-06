@@ -17,7 +17,7 @@ The skills are useful because Gojang has strong local patterns: Ent schemas live
 - [Admin Workspace](./admin-workspace.md): customize the registry-driven staff admin area.
 - [Auth Security](./auth-security.md): work on authentication, authorization, sessions, email, reCAPTCHA, CSRF, and middleware.
 - [Operate And Test](./operate-test.md): run, test, migrate, seed, build, and deploy.
-- [Render HTMX UI](./render-htmx-ui.md): build server-rendered UI with Go templates and HTMX.
+- [Render HTMX UI](./render-htmx-ui.md) covers typed public components, server-rendered templates, and HTMX interactions.
 
 ## Recommended Use
 

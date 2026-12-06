@@ -2,7 +2,6 @@
 id: admin-workspace
 title: "Admin Workspace"
 description: "Automatically discover Ent models and manage their records in Gojang's Airtable-style staff workspace."
-custom_edit_url: https://github.com/gojangframework/gojangframework.github.io/edit/main/docs/admin-workspace.md
 ---
 
 # Admin Workspace

@@ -1,6 +1,6 @@
 {
   "name": "gojang-docs",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "private": true,
   "homepage": "https://gojangframework.github.io/gojang-docs/",
   "scripts": {

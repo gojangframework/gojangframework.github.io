@@ -1,0 +1,61 @@
+.preview {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  min-width: 0;
+  padding: .875rem;
+  gap: .5rem;
+  border-top: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 0 0 .75rem .75rem;
+  background: #f8fafc;
+  color: #17243b;
+  color-scheme: light;
+  --ifm-table-background: transparent;
+  --ifm-table-stripe-background: #f1f5f9;
+  --ifm-table-border-color: #dbe3ee;
+}
+
+.standalone {
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: .75rem;
+  padding: clamp(.875rem, 3vw, 1.5rem);
+  margin-bottom: .75rem;
+}
+
+.preview :is(h1, h2, h3, p, ul, ol) {
+  margin: 0;
+  color: inherit;
+}
+
+.preview :is(ul, ol) {
+  padding: 0;
+}
+
+.preview :global(.gj-hero) {
+  padding: 1rem;
+}
+
+.preview :global(.gj-hero h1) {
+  font-size: 1.7rem;
+}
+
+.preview :global(.gj-table) {
+  display: table;
+  margin: 0;
+}
+
+.preview :global(.gj-dialog) {
+  box-sizing: border-box;
+}
+
+.demo {
+  display: grid;
+  gap: .5rem;
+  min-width: 0;
+}
+
+.inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}

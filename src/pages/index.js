@@ -1,10 +1,12 @@
 import React, {useState} from 'react';
 import clsx from 'clsx';
 import Link from '@docusaurus/Link';
+import Head from '@docusaurus/Head';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import Layout from '@theme/Layout';
 import packageInfo from '../../package.json';
+import gallery from '../../static/component-gallery/examples.json';
 import styles from './index.module.css';
 
 const {version} = packageInfo;
@@ -18,11 +20,14 @@ function HomepageHeader() {
         <h1 className="hero__title">{siteConfig.title}</h1>
         <p className={clsx('hero__subtitle', styles.heroSubtitle)}>{siteConfig.tagline}</p>
         <p className={styles.heroDescription}>
-          Define models with Ent and manage their records in Gojang’s Airtable-style admin workspace.
+          Build public pages with reusable components, define models with Ent, and manage records in Gojang’s admin workspace.
         </p>
         <div className={styles.buttons}>
           <Link className="button button--secondary button--lg" to="/docs/quick-start">
             Get Started
+          </Link>
+          <Link className="button button--outline button--lg" to="/components">
+            Browse Components
           </Link>
           <Link className="button button--outline button--lg" to="#admin-workspace">
             See the Admin Workspace
@@ -33,6 +38,36 @@ function HomepageHeader() {
         </div>
       </div>
     </header>
+  );
+}
+
+const homepageExamples = ['badge', 'alert', 'progress'].map((id) =>
+  gallery.flatMap(({examples}) => examples).find((example) => example.id === id)
+);
+
+function ComponentShowcase() {
+  const stylesheet = useBaseUrl('/component-gallery/components.css');
+  return (
+    <section className={styles.componentShowcase} aria-labelledby="component-showcase-title">
+      <Head><link rel="stylesheet" href={stylesheet} /></Head>
+      <div className="container">
+        <div className={styles.showcaseHeader}>
+          <div>
+            <h2 id="component-showcase-title">Reusable components for public sites</h2>
+            <p>Compose Go templates for forms, page layouts, and server-rendered interactions with HTMX and plain CSS.</p>
+          </div>
+          <Link to="/components">Explore the component gallery <span aria-hidden="true">→</span></Link>
+        </div>
+        <div className={styles.componentSamples}>
+          {homepageExamples.map(({name, id, html}) => (
+            <article key={id} className={styles.componentSample}>
+              <h3><Link to={'/components#' + id}>{name}</Link></h3>
+              <div dangerouslySetInnerHTML={{__html: html}} />
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -231,9 +266,10 @@ export default function Home() {
   return (
     <Layout
       title={`${siteConfig.title} - Data-friendly Go and HTMX framework`}
-      description="Gojang is a data-friendly, AI-native web framework for Go and HTMX with type-safe Ent models and a built-in admin workspace.">
+      description="Gojang is a data-friendly, AI-native web framework for Go and HTMX with reusable public components, type-safe Ent models, and a built-in admin workspace.">
       <HomepageHeader />
       <main>
+        <ComponentShowcase />
         <AdminShowcase />
         <HomepageFeatures />
         <CodeExample />

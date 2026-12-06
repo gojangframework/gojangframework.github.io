@@ -22,7 +22,7 @@ Use this skill when creating or modifying database-backed resources.
 
 ## Key Patterns
 
-- Follow `app/posts/` for public CRUD with HTMX modals and authorization checks.
+- Reuse typed form controls and a shared dialog from [Public site components](../public-components.md). Follow `app/posts/` for public CRUD with HTMX and authorization checks.
 - Use generated Ent predicate packages such as `post.IDEQ(id)`.
 - Protect create, update, and delete routes with `middleware.RequireAuth(sm, client)`.
 - Use `middleware.OwnsResource(r, ownerID)` for user-owned records.

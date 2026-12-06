@@ -1,3 +1,5 @@
+const componentGallery = require('./static/component-gallery/examples.json');
+
 const sidebars = {
   tutorialSidebar: [
     'intro',
@@ -9,6 +11,7 @@ const sidebars = {
         'quick-start',
         'installation',
         'project-structure',
+        'release-notes',
       ],
     },
     {
@@ -61,6 +64,18 @@ const sidebars = {
         'htmx4-migration',
         'html-renderer-guide',
         'rendering-primitives-guide',
+      ],
+    },
+    {
+      type: 'category',
+      label: 'HTMX UI Components',
+      items: [
+        'public-components',
+        ...componentGallery.map(({name, examples}) => ({
+          type: 'category',
+          label: name,
+          items: examples.map(({id}) => 'components/' + id),
+        })),
       ],
     },
     {

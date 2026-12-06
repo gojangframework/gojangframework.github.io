@@ -2,7 +2,7 @@
 id: features
 title: "Features Overview"
 sidebar_label: "Features"
-description: "Explore the features of Gojang v0.5.1."
+description: "Explore the features of Gojang v0.6.0."
 ---
 
 # Features Overview
@@ -33,11 +33,12 @@ See the [Admin Workspace guide](./admin-workspace.md) for screenshots and instru
 ## Rendering And HTMX
 
 - Public and admin renderers are separated.
-- Full-page templates, partial templates, reusable components, shared template functions, and direct partial rendering.
+- Reusable public UI components use typed view data, named Go templates, plain CSS, and embedded browser scripts.
+- Full-page templates, partials, shared template functions, and direct component rendering.
 - Locally bundled HTMX 4.0.2 with shared CSRF handling for the public and admin layouts.
 - Post lists and admin grids update through partial responses and morphing. HTTP 422 responses keep the editor open and retain non-sensitive submitted values.
 
-See the [HTMX patterns](./htmx-patterns.md) for examples and the [migration guide](./htmx4-migration.md) for existing applications.
+See the [public component API](./public-components.md), [live gallery](/components), and [HTMX patterns](./htmx-patterns.md) for examples. Use the [migration guide](./htmx4-migration.md) for existing applications.
 
 ## AI Skills
 

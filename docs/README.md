@@ -7,7 +7,7 @@ description: "Overview of Gojang documentation, architecture, tutorials, advance
 
 # Gojang Documentation
 
-Build and deploy applications with Gojang v0.5.1 and HTMX 4. See the [v0.5.1 changelog](https://github.com/gojangframework/gojang/blob/9e71360c170ec0b4c70e3c6dcb4daa0bac9f0e8b/CHANGELOG.md#v051-2026-12-05) for release changes.
+Build and deploy applications with Gojang v0.6.0 and HTMX 4. See the [release notes](./release-notes.md) for what changed and how to upgrade.
 
 ## Core Concepts
 
@@ -251,6 +251,10 @@ Perfect for:
 **Time:** ~25 minutes to read
 
 ---
+
+### [Public site components](./public-components.md)
+
+Reusable public components with Go data types and examples for forms, pagination, and dialogs.
 
 ### 10. [Rendering Primitives Guide](./rendering-primitives-guide.md)
 

@@ -41,7 +41,7 @@ go run ./app/cmd/seed
 2. Use [Taskfile Commands](../taskfile-guide.md), [Testing Best Practices](../testing-best-practices.md), [Deployment Guide](../deployment-guide.md), and [Logging Guide](../logging-guide.md) as references.
 3. Run the narrowest useful test first.
 4. Run `go test ./...` before finishing code changes.
-5. For HTMX changes, run `npm ci`, `npx playwright install`, and `task test-ui` in the framework checkout.
+5. For HTMX changes, run `npm ci`, `npx playwright install`, and `task test-ui` in the framework checkout. When updating the component catalog, regenerate the gallery snapshot and run the docs build if that checkout is in scope.
 
 ## Environment Notes
 

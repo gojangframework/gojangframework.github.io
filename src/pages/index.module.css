@@ -232,3 +232,46 @@
     font-size: 0.8rem;
   }
 }
+
+
+.componentShowcase {
+  padding: clamp(2rem, 5vw, 4rem) 0;
+}
+
+.componentSamples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: .75rem;
+}
+
+.componentSample {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: .75rem;
+  overflow: hidden;
+}
+
+.componentSample h3 {
+  padding: .625rem .875rem;
+  margin: 0;
+  font-size: .95rem;
+}
+
+.componentSample > div {
+  display: flex;
+  align-content: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+  min-height: 6rem;
+  padding: .875rem;
+  border-top: 1px solid var(--ifm-color-emphasis-300);
+  background: #f8fafc;
+  color: #17243b;
+  color-scheme: light;
+}
+
+.componentSample :global(.gj-field) {
+  width: 100%;
+}
