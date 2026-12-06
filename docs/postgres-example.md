@@ -2,10 +2,11 @@
 id: postgres-example
 title: "PostgreSQL Upgrade Walkthrough"
 description: "Rehearse a Gojang v0.5.0 to v0.5.1 upgrade with an existing PostgreSQL database and a post created in the admin workspace."
-custom_edit_url: https://github.com/gojangframework/gojangframework.github.io/edit/main/docs/postgres-example.md
 ---
 
 # PostgreSQL Upgrade Walkthrough
+
+For a v0.5.1 installation moving to v0.6.0, use the [PostgreSQL release workflow](./deployment-guide.md#postgresql-release-workflow) and keep the existing migration history. The walkthrough below records the earlier v0.5.0 to v0.5.1 upgrade.
 
 Use the built-in Post model to check that a post and its author survive an upgrade from v0.5.0 to v0.5.1. The admin workspace discovers Post through Ent. When a staff member creates a post in the grid, Gojang sets that account as the author.
 

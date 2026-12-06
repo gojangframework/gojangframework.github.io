@@ -10,7 +10,7 @@ Use this skill for public pages that do not need a new data model: content pages
 
 ## Workflow
 
-1. Read [Creating Static Pages](../creating-static-pages.md).
+1. Read [Creating Static Pages](../creating-static-pages.md) and look up reusable templates in [Public site components](../public-components.md).
 2. Inspect the existing page patterns in `app/pages/pages.handler.go`, `app/pages/pages.route.go`, and `app/views/templates/base.html`.
 3. Create top-level public templates in `app/views/templates/` unless the page belongs to a feature package.
 4. Add a `PageHandler` method that renders the template through the public renderer.
@@ -25,3 +25,5 @@ Use this skill for public pages that do not need a new data model: content pages
 - Pass dynamic values through `TemplateData.Data`.
 - Use `.User` for renderer-injected current-user data when available.
 - Keep public pages separate from admin templates and admin renderers.
+
+- Use the component’s typed view data and stable IDs. Keep native links and forms functional when layering on HTMX.

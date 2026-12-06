@@ -52,7 +52,7 @@ and PostgreSQL have separate baselines that match the Ent schema. The CLI
 selects the baseline using `DATABASE_URL`. See the [migration command reference](https://github.com/gojangframework/gojang/blob/9e71360c170ec0b4c70e3c6dcb4daa0bac9f0e8b/app/cmd/migrate/README.md)
 for URL examples.
 
-In v0.5.1, `task migrate` and `task migrate-down` run the full migration package.
+Since v0.5.1, `task migrate` and `task migrate-down` run the full migration package.
 
 <span id="task-migrate"></span>
 

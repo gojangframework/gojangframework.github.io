@@ -12,6 +12,7 @@ Gojang uses an `app/` base folder to separate framework internals from app-owned
 ```text
 app/
 ├── cmd/
+│   ├── component-gallery/ # Documentation gallery exporter
 │   ├── migrate/        # Migration command
 │   ├── seed/           # Initial admin seed command
 │   └── web/            # Web application entry point
@@ -22,14 +23,15 @@ app/
 └── views/
     ├── i18n/           # Translation files
     ├── static/         # Public styles, images, and bundled HTMX assets
-    └── templates/      # Shared public templates
+    └── templates/      # Shared public pages and components
+        └── components/ # Named templates and colocated component assets
 ```
 
 ## Important Boundaries
 
 - Define data schemas in `app/schema`.
 - Generate Ent code into `app/gojang/models` with `go generate ./app/gojang/models` or `task schema-gen`.
-- Put public feature packages under `app/<feature>/`.
+- Put public feature packages under `app/<feature>/`. Templates in `app/<feature>/templates/components/` are scoped to that feature’s pages and partials.
 - Keep framework admin code under `app/gojang/admin`.
 - Keep public templates separate from admin templates.
 - Find the versioned SQLite and PostgreSQL migrations in `app/gojang/models/migrations/`.

@@ -15,7 +15,6 @@ module.exports = {
       {
         docs: {
           sidebarPath: require.resolve('./sidebars.js'),
-          editUrl: 'https://github.com/gojangframework/gojang/edit/main/',
         },
         gtag: {
           trackingID: 'G-Q3LZVPNNHV',
@@ -44,6 +43,11 @@ module.exports = {
         {
           to: '/docs/quick-start',
           label: 'Quick Start',
+          position: 'left',
+        },
+        {
+          to: '/components',
+          label: 'Components Gallery',
           position: 'left',
         },
         {
