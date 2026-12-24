@@ -2,7 +2,7 @@
 id: features
 title: "Features Overview"
 sidebar_label: "Features"
-description: "Explore the features of Gojang v0.6.0."
+description: "Explore the features of Gojang v0.6.1."
 ---
 
 # Features Overview

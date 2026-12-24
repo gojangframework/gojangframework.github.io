@@ -197,5 +197,113 @@
         "html": "\u003col class=\"gj-steps\" aria-label=\"Publishing steps\"\u003e\n    \u003cli\u003e\u003cspan\u003e1.\u003c/span\u003e Draft\u003c/li\u003e\u003cli aria-current=\"step\"\u003e\u003cspan\u003e2.\u003c/span\u003e Review\u003c/li\u003e\u003cli\u003e\u003cspan\u003e3.\u003c/span\u003e Publish\u003c/li\u003e\n\u003c/ol\u003e"
       }
     ]
+  },
+  {
+    "name": "Search and form controls",
+    "id": "search-and-form-controls",
+    "examples": [
+      {
+        "name": "Combobox",
+        "id": "combobox",
+        "html": "\u003cdiv class=\"gj-field gj-combobox\" data-gojang-combobox data-selection-required=\"Choose an option from the list\" data-no-results=\"No matching options\"\u003e\n    \n    \n\u003clabel class=\"gj-label\" for=\"project-owner\"\u003eProject owner\u003c/label\u003e\n\n    \u003cselect class=\"gj-control\" id=\"project-owner\" name=\"owner\" aria-describedby=\"project-owner-help\"\u003e\n        \u003coption value=\"\"\u003eChoose a person\u003c/option\u003e\n        \u003coption value=\"mina\"\u003eMina Park\u003c/option\u003e\u003coption value=\"sam\"\u003eSam Rivera\u003c/option\u003e\u003coption value=\"jules\"\u003eJules Lee\u003c/option\u003e\n    \u003c/select\u003e\n    \n\u003csmall class=\"gj-field-help\" id=\"project-owner-help\"\u003eSearch the team directory.\u003c/small\u003e\n\n\n    \n\u003c/div\u003e"
+      },
+      {
+        "name": "Date picker",
+        "id": "date-picker",
+        "html": "\u003cdiv class=\"gj-field\"\u003e\n    \n    \n\u003clabel class=\"gj-label\" for=\"delivery-date\"\u003eDelivery date\u003c/label\u003e\n\n    \u003cinput type=\"date\" class=\"gj-control\" id=\"delivery-date\" name=\"delivery\" value=\"2027-01-12\" min=\"2027-01-01\" max=\"2027-12-31\"\u003e\n    \n\n\n\n    \n\u003c/div\u003e"
+      },
+      {
+        "name": "Search input",
+        "id": "search-input",
+        "html": "\u003cdiv class=\"gj-field\"\u003e\n    \n    \n\u003clabel class=\"gj-label\" for=\"article-search\"\u003eFind an article\u003c/label\u003e\n\n    \u003cdiv class=\"gj-search-input\"\u003e\n        \u003cinput type=\"search\" class=\"gj-control\" id=\"article-search\" name=\"q\" value=\"\" placeholder=\"Search titles\"\u003e\n        \u003cbutton type=\"submit\" class=\"gj-button\"\u003eSearch\u003c/button\u003e\n    \u003c/div\u003e\n    \n\n\n\n    \n\u003c/div\u003e"
+      },
+      {
+        "name": "File dropzone",
+        "id": "dropzone",
+        "html": "\u003cdiv class=\"gj-dropzone\"\u003e\n    \n\u003cdiv class=\"gj-field\"\u003e\n    \n\u003clabel class=\"gj-label\" for=\"project-files\"\u003eProject files\u003c/label\u003e\n\n    \u003cinput class=\"gj-control gj-file-input\" type=\"file\" id=\"project-files\" name=\"files\" aria-describedby=\"project-files-help\" accept=\"image/*\" multiple\u003e\n    \n\u003csmall class=\"gj-field-help\" id=\"project-files-help\"\u003eDrag images here or choose files.\u003c/small\u003e\n\n\n\u003c/div\u003e\n\n\u003c/div\u003e"
+      },
+      {
+        "name": "Range slider",
+        "id": "range",
+        "html": "\u003cdiv class=\"gj-field gj-range\"\u003e\n    \n    \u003cdiv class=\"gj-range-heading\"\u003e\n        \n\u003clabel class=\"gj-label\" for=\"project-budget\"\u003eBudget threshold\u003c/label\u003e\n\n        \u003coutput for=\"project-budget\" aria-hidden=\"true\"\u003e70\u003c/output\u003e\n    \u003c/div\u003e\n    \u003cinput type=\"range\" id=\"project-budget\" name=\"budget\" min=\"0\" max=\"100\" step=\"5\" value=\"70\"\u003e\n    \n\n\n\n    \n\u003c/div\u003e"
+      },
+      {
+        "name": "Input group",
+        "id": "input-group",
+        "html": "\u003cdiv class=\"gj-input-group\"\u003e\n    \u003cspan class=\"gj-input-adornment\"\u003e$\u003c/span\u003e\n    \n\u003cdiv class=\"gj-field\"\u003e\n    \n\u003clabel class=\"gj-label\" for=\"monthly-cost\"\u003eMonthly cost\u003c/label\u003e\n\n    \u003cinput class=\"gj-control\" type=\"number\" id=\"monthly-cost\" name=\"cost\"\n         value=\"24\"\n        \u003e\n    \n\n\n\n\u003c/div\u003e\n\n    \u003cspan class=\"gj-input-adornment\"\u003eUSD\u003c/span\u003e\n\u003c/div\u003e"
+      },
+      {
+        "name": "Tag input",
+        "id": "tag-input",
+        "html": "\u003cdiv class=\"gj-tag-input\" data-gojang-tags data-add-label=\"Add tag\" data-remove-label=\"Remove tag\"\u003e\n    \n\u003cdiv class=\"gj-field\"\u003e\n    \n\u003clabel class=\"gj-label\" for=\"post-tags\"\u003ePost tags\u003c/label\u003e\n\n    \u003ctextarea class=\"gj-control gj-textarea\" id=\"post-tags\" name=\"tags\" rows=\"4\"\n         placeholder=\"Add a topic\"\u003ego\nhtmx\u003c/textarea\u003e\n    \n\n\n\n\u003c/div\u003e\n\n\u003c/div\u003e"
+      },
+      {
+        "name": "Rating",
+        "id": "rating",
+        "html": "\u003cfieldset class=\"gj-rating\"\u003e\n    \u003clegend\u003eHow helpful was this guide?\u003c/legend\u003e\n    \u003cdiv class=\"gj-rating-options\"\u003e\n        \n        \u003clabel\u003e\n            \u003cinput type=\"radio\" id=\"post-rating-0\" name=\"rating\" value=\"1\"\u003e\n            \u003cspan\u003e1\u003c/span\u003e\n        \u003c/label\u003e\n        \n        \u003clabel\u003e\n            \u003cinput type=\"radio\" id=\"post-rating-1\" name=\"rating\" value=\"2\"\u003e\n            \u003cspan\u003e2\u003c/span\u003e\n        \u003c/label\u003e\n        \n        \u003clabel\u003e\n            \u003cinput type=\"radio\" id=\"post-rating-2\" name=\"rating\" value=\"3\"\u003e\n            \u003cspan\u003e3\u003c/span\u003e\n        \u003c/label\u003e\n        \n        \u003clabel\u003e\n            \u003cinput type=\"radio\" id=\"post-rating-3\" name=\"rating\" value=\"4\" checked\u003e\n            \u003cspan\u003e4\u003c/span\u003e\n        \u003c/label\u003e\n        \n        \u003clabel\u003e\n            \u003cinput type=\"radio\" id=\"post-rating-4\" name=\"rating\" value=\"5\"\u003e\n            \u003cspan\u003e5\u003c/span\u003e\n        \u003c/label\u003e\n        \n    \u003c/div\u003e\n\u003c/fieldset\u003e"
+      },
+      {
+        "name": "OTP input",
+        "id": "otp-input",
+        "html": "\u003cdiv class=\"gj-field gj-otp-input\"\u003e\n    \n\u003clabel class=\"gj-label\" for=\"verification-code\"\u003eVerification code\u003c/label\u003e\n\n    \u003cinput class=\"gj-control\" type=\"text\" inputmode=\"numeric\" autocomplete=\"one-time-code\" pattern=\"[0-9]+\" id=\"verification-code\" name=\"code\" aria-describedby=\"verification-code-help\" maxlength=\"6\"\u003e\n    \n\u003csmall class=\"gj-field-help\" id=\"verification-code-help\"\u003eEnter the code from your email.\u003c/small\u003e\n\n\n\u003c/div\u003e"
+      }
+    ]
+  },
+  {
+    "name": "Data and content",
+    "id": "data-and-content",
+    "examples": [
+      {
+        "name": "Empty state",
+        "id": "empty-state",
+        "html": "\u003cdiv class=\"gj-empty-state\"\u003e\n    \u003cp class=\"gj-empty-title\"\u003e\u003cstrong\u003eNo drafts yet\u003c/strong\u003e\u003c/p\u003e\n    \u003cp\u003eStart a draft to collect your ideas.\u003c/p\u003e\n    \u003ca class=\"gj-button\" href=\"#tag-input\"\u003eSee writing tools\u003c/a\u003e\n\u003c/div\u003e"
+      },
+      {
+        "name": "Stats",
+        "id": "stats",
+        "html": "\u003cdl class=\"gj-stats\" aria-label=\"Publishing activity\"\u003e\n    \n    \u003cdiv class=\"gj-stat\"\u003e\n        \u003cdt\u003ePublished posts\u003c/dt\u003e\n        \u003cdd\u003e128\u003csmall\u003e12 this month\u003c/small\u003e\u003c/dd\u003e\n    \u003c/div\u003e\n    \n    \u003cdiv class=\"gj-stat\"\u003e\n        \u003cdt\u003eSubscribers\u003c/dt\u003e\n        \u003cdd\u003e2,416\u003csmall\u003e84 new this month\u003c/small\u003e\u003c/dd\u003e\n    \u003c/div\u003e\n    \n\u003c/dl\u003e"
+      },
+      {
+        "name": "Description list",
+        "id": "description-list",
+        "html": "\u003cdl class=\"gj-description-list\"\u003e\n    \u003cdiv\u003e\u003cdt\u003eOwner\u003c/dt\u003e\u003cdd\u003eMina Park\u003c/dd\u003e\u003c/div\u003e\u003cdiv\u003e\u003cdt\u003ePlan\u003c/dt\u003e\u003cdd\u003eTeam\u003c/dd\u003e\u003c/div\u003e\u003cdiv\u003e\u003cdt\u003eBilling cycle\u003c/dt\u003e\u003cdd\u003eMonthly\u003c/dd\u003e\u003c/div\u003e\n\u003c/dl\u003e"
+      },
+      {
+        "name": "Timeline",
+        "id": "timeline",
+        "html": "\u003col class=\"gj-timeline\" aria-label=\"Order history\"\u003e\n    \n    \u003cli\u003e\n        \u003ctime datetime=\"2027-01-12\"\u003eJan 12\u003c/time\u003e\n        \u003cstrong\u003eOrder shipped\u003c/strong\u003e\n        \u003cp\u003eTracking details were emailed.\u003c/p\u003e\n    \u003c/li\u003e\n    \n    \u003cli\u003e\n        \u003ctime datetime=\"2027-01-10\"\u003eJan 10\u003c/time\u003e\n        \u003cstrong\u003eOrder confirmed\u003c/strong\u003e\n        \n    \u003c/li\u003e\n    \n\u003c/ol\u003e"
+      },
+      {
+        "name": "Carousel",
+        "id": "carousel",
+        "html": "\u003csection id=\"featured-guides\" class=\"gj-carousel\" aria-label=\"Featured guides\" data-gojang-carousel\u003e\n    \u003cdiv data-carousel-slides aria-live=\"polite\"\u003e\n        \n        \u003cfigure\u003e\n            \n            \u003cfigcaption\u003e\u003cstrong\u003eBuild your first page\u003c/strong\u003e\u003cp\u003eAdd a route and render a Go template.\u003c/p\u003e\u003c/figcaption\u003e\n        \u003c/figure\u003e\n        \n        \u003cfigure\u003e\n            \n            \u003cfigcaption\u003e\u003cstrong\u003eAdd an HTMX interaction\u003c/strong\u003e\u003cp\u003eSwap in fresh results without leaving the page.\u003c/p\u003e\u003c/figcaption\u003e\n        \u003c/figure\u003e\n        \n        \u003cfigure\u003e\n            \n            \u003cfigcaption\u003e\u003cstrong\u003ePublish your changes\u003c/strong\u003e\u003cp\u003eDeploy the app and share it with your team.\u003c/p\u003e\u003c/figcaption\u003e\n        \u003c/figure\u003e\n        \n    \u003c/div\u003e\n    \n    \u003cdiv class=\"gj-actions\" data-carousel-controls hidden\u003e\n        \u003cbutton type=\"button\" class=\"gj-button gj-button--secondary\" data-carousel-step=\"-1\"\u003ePrevious\u003c/button\u003e\n        \u003cbutton type=\"button\" class=\"gj-button gj-button--secondary\" data-carousel-step=\"1\"\u003eNext\u003c/button\u003e\n    \u003c/div\u003e\n    \n\u003c/section\u003e"
+      }
+    ]
+  },
+  {
+    "name": "Actions and overlays",
+    "id": "actions-and-overlays",
+    "examples": [
+      {
+        "name": "Popover",
+        "id": "popover",
+        "html": "\u003cbutton type=\"button\" class=\"gj-button gj-button--secondary\" popovertarget=\"visibility-settings\"\u003eVisibility settings\u003c/button\u003e\n\u003cdiv id=\"visibility-settings\" class=\"gj-popover\" popover\u003e\n    \u003cstrong\u003eWho can see this post?\u003c/strong\u003e\n\n    \u003cp\u003eChoose a visibility level before publishing.\u003c/p\u003e\n    \n    \u003cul class=\"gj-list\"\u003e\n        \u003cli\u003e\n\u003ca class=\"gj-link\" href=\"#tag-input\"\u003eReview post tags\u003c/a\u003e\n\u003c/li\u003e\n    \u003c/ul\u003e\n\n\u003c/div\u003e"
+      },
+      {
+        "name": "Button group",
+        "id": "button-group",
+        "html": "\u003cdiv class=\"gj-button-group\" role=\"group\" aria-label=\"Draft actions\"\u003e\n    \n\u003cbutton type=\"button\" class=\"gj-button\"\n    \n    \u003eSave draft\u003c/button\u003e\n\n\u003cbutton type=\"button\" class=\"gj-button gj-button--secondary\"\n    \n    \u003ePreview\u003c/button\u003e\n\n\u003c/div\u003e"
+      },
+      {
+        "name": "Copy button",
+        "id": "copy-button",
+        "html": "\u003cdiv class=\"gj-copy-button\" data-success=\"Copied\" data-failure=\"Could not copy\"\u003e\n    \u003cbutton type=\"button\" class=\"gj-button gj-button--secondary\" data-gojang-copy=\"POST-1042\" hidden\u003eCopy post reference\u003c/button\u003e\n    \u003cspan role=\"status\"\u003e\u003c/span\u003e\n\u003c/div\u003e"
+      },
+      {
+        "name": "Command palette",
+        "id": "command-palette",
+        "html": "\u003cbutton type=\"button\" class=\"gj-button gj-button--secondary\" data-gojang-open=\"project-commands\" data-gojang-command-shortcut aria-keyshortcuts=\"Control+K Meta+K\"\u003eOpen commands\u003c/button\u003e\n\u003cdialog id=\"project-commands\" class=\"gj-dialog gj-command-palette\" data-gojang-overlay aria-labelledby=\"project-commands-title\"\u003e\n    \n\u003cheader class=\"gj-dialog-header\"\u003e\n    \u003ch2 id=\"project-commands-title\"\u003eProject commands\u003c/h2\u003e\n    \u003cbutton type=\"button\" class=\"gj-button gj-button--secondary gj-dialog-close modal-close\"\n        aria-label=\"Close commands\" data-gojang-close\u003e×\u003c/button\u003e\n\u003c/header\u003e\n\n    \u003cdiv class=\"gj-dialog-body gj-stack\"\u003e\n        \u003clabel class=\"gj-field\"\u003e\n            \u003cspan\u003eFind a command\u003c/span\u003e\n            \u003cinput type=\"search\" class=\"gj-control\" data-command-search autofocus\u003e\n        \u003c/label\u003e\n        \u003cul class=\"gj-command-links\"\u003e\n            \u003cli\u003e\n\u003ca class=\"gj-link\" href=\"#stats\"\u003eJump to stats\u003c/a\u003e\n\u003c/li\u003e\u003cli\u003e\n\u003ca class=\"gj-link\" href=\"#timeline\"\u003eView order history\u003c/a\u003e\n\u003c/li\u003e\u003cli\u003e\n\u003ca class=\"gj-link\" href=\"#search-input\"\u003eFind an article\u003c/a\u003e\n\u003c/li\u003e\n        \u003c/ul\u003e\n        \u003cp role=\"status\" data-command-empty hidden\u003eNo matching commands\u003c/p\u003e\n    \u003c/div\u003e\n\u003c/dialog\u003e"
+      }
+    ]
   }
 ]

@@ -7,7 +7,7 @@ description: "Overview of Gojang documentation, architecture, tutorials, advance
 
 # Gojang Documentation
 
-Build and deploy applications with Gojang v0.6.0 and HTMX 4. See the [release notes](./release-notes.md) for what changed and how to upgrade.
+Build and deploy applications with Gojang v0.6.1 and HTMX 4. See the [release notes](./release-notes.md) for what changed and how to upgrade.
 
 ## Core Concepts
 
