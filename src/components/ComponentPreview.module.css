@@ -27,7 +27,7 @@
   color: inherit;
 }
 
-.preview :is(ul, ol) {
+.preview :is(ul, ol):not(:where(:global(.gj-timeline), :global(.gj-combobox-results))) {
   padding: 0;
 }
 

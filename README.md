@@ -1,6 +1,6 @@
 # Gojang documentation
 
-This Docusaurus site documents Gojang v0.6.0. Start with the [release notes](docs/release-notes.md), [public component API](docs/public-components.md), or [website changelog](CHANGELOG.md).
+This Docusaurus site documents Gojang v0.6.1. Start with the [release notes](docs/release-notes.md), [public component API](docs/public-components.md), or [website changelog](CHANGELOG.md).
 
 ## Local development
 
@@ -22,10 +22,10 @@ The GitHub Pages deployment workflow publishes the generated site. The site vers
 
 ## Refresh the visual component gallery
 
-The gallery uses rendered Go templates and the app’s public CSS and JavaScript bundles. From the sibling Gojang app checkout, run the exporter.
+The gallery uses rendered Go templates and the app’s public CSS and JavaScript bundles. Check out the framework revision that the site documents. Run the exporter from that checkout and set the output path to this website’s snapshot directory. This example assumes the website is checked out beside the framework in a directory named gojangframework.github.io.
 
 ```sh
-go run ./app/cmd/component-gallery -out ../page/static/component-gallery
+go run ./app/cmd/component-gallery -out ../gojangframework.github.io/static/component-gallery
 ```
 
 Each example ID maps to an API page in `docs/components/`. The gallery and inline API previews share the exported examples. Include the regenerated snapshot with corresponding API changes and verify the website with `npm run build`.

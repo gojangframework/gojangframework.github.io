@@ -9,7 +9,7 @@ description: "Gojang is an AI-native, batteries-included web framework for Go an
 
 Gojang is a modern web framework for Go applications that want server-rendered HTML, HTMX interactions, type-safe data models, and production defaults without assembling every foundation by hand.
 
-[Gojang v0.6.0](./release-notes.md) adds reusable public UI components, shared post dialogs, and an interactive component gallery. It bundles HTMX 4.0.2 and supports pure-Go SQLite and PostgreSQL on Go 1.26.0 or newer.
+[Gojang v0.6.1](./release-notes.md#gojang-v061) includes 53 reusable public UI components with [interactive examples](/components). It bundles HTMX 4.0.2 and supports pure-Go SQLite and PostgreSQL on Go 1.26.0 or newer.
 
 ## Why Gojang
 

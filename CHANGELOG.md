@@ -1,5 +1,11 @@
 # Gojang documentation changelog
 
+## Gojang v0.6.1 (2026-12-24)
+
+- Regenerate the [interactive component gallery](https://gojangframework.github.io/components/) with 18 new Gojang examples.
+- Add individual API pages with live previews, typed Go examples, and usage notes.
+- Update the release notes, component index, and homepage version banner to v0.6.1.
+
 ## Gojang v0.6.0 (2026-12-06)
 
 - Feature reusable public-site components on the homepage and add an [interactive gallery](https://gojangframework.github.io/components/) rendered from the app’s Go templates and component assets.
