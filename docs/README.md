@@ -7,7 +7,7 @@ description: "Overview of Gojang documentation, architecture, tutorials, advance
 
 # Gojang Documentation
 
-Build and deploy applications with Gojang v0.6.1 and HTMX 4. See the [release notes](./release-notes.md) for what changed and how to upgrade.
+Build and deploy applications with Gojang v0.7.0 and HTMX 4. See the [release notes](./release-notes.md) for what changed and how to upgrade.
 
 ## Core Concepts
 
@@ -141,7 +141,8 @@ Perfect for:
 - User model and password hashing
 - Session-based authentication
 - Login/logout flows
-- Authentication middleware (RequireAuth, RequireStaff)
+- Authentication and permission middleware (RequireAuth, RequirePermission)
+- [Built-in RBAC and upgrade guide](./authorization.md)
 - Authorization patterns
 - Security best practices
 - Testing authentication
@@ -336,6 +337,7 @@ docs/
 ├── htmx-patterns.md                    # Guide: HTMX integration patterns
 ├── rendering-primitives-guide.md       # Guide: Reusable rendering primitives
 ├── authentication-authorization.md     # Guide: Auth & authorization
+├── authorization.md                    # Guide: Roles & permissions (RBAC)
 ├── deployment-guide.md                 # Guide: Production deployment
 ├── distributed-deployment.md           # Guide: Load balancing & distributed setup
 ├── logging-guide.md                    # Guide: Logging Guide
@@ -354,6 +356,7 @@ docs/
 app/
 ├── cmd/                     # Application commands
 │   ├── migrate/
+│   ├── permissions/
 │   ├── seed/
 │   └── web/
 ├── gojang/                  # Framework core, admin, auth, generated models, renderers
@@ -412,7 +415,8 @@ func FeatureRoutes(handler *FeatureHandler, sm *scs.SessionManager, client *mode
 
     r.Group(func(r chi.Router) {
         r.Use(middleware.RequireAuth(sm, client))
-        r.Post("/feature", handler.Create)
+        // Register feature.create in app/access/permissions.go.
+        r.With(middleware.RequirePermission("feature.create")).Post("/feature", handler.Create)
     })
 
     return r
@@ -435,7 +439,7 @@ registry.RegisterModel(ModelRegistration{
 })
 ```
 
-No custom admin code is needed for a plain generated model.
+No custom admin code is needed for a plain generated model. Sync the permission catalog and assign the required model grants to ordinary users.
 
 ---
 
@@ -450,13 +454,13 @@ r.Group(func(r chi.Router) {
 })
 ```
 
-### Staff/Admin Only
+### Permission Required
 
 ```go
 r.Group(func(r chi.Router) {
     r.Use(middleware.RequireAuth(sm, client))
-    r.Use(middleware.RequireStaff)
-    r.Get("/admin-only", handler.AdminOnly)
+    // Register reports.view and sync the permission catalog first.
+    r.With(middleware.RequirePermission("reports.view")).Get("/reports", handler.Reports)
 })
 ```
 
@@ -507,7 +511,7 @@ h.Renderer.Render(w, r, "posts/index.html", data)
 3. Create handler
 4. Create routes
 5. Create templates
-6. Confirm admin auto-discovery; add an admin override only if needed
+6. Confirm admin auto-discovery, synchronize the permission catalog, and assign the required grants; add an admin override only if needed
 7. Test!
 
 ### 2. Running the App
@@ -551,6 +555,9 @@ versioned SQL, set `AUTO_MIGRATE=false` and apply the migrations before startup.
 ```bash
 # Apply all pending migrations
 task migrate
+task permissions-check # Review pending changes or errors before syncing
+task permissions-sync
+task permissions-check
 
 # Rollback last migration
 task migrate-down
@@ -628,7 +635,7 @@ SESSION_KEY=your-secret-key-here
 ### Security
 
 ✅ **DO:**
-- Use middleware.RequireAuth for protected routes
+- Use `middleware.RequireAuth` and `RequirePermission` for permission-protected routes. Enforce ownership or other record boundaries separately.
 - Validate all user input
 - Use CSRF protection (built-in)
 - Hash passwords (use utils.HashPassword)

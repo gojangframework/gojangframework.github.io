@@ -2,10 +2,42 @@
 id: release-notes
 title: Release Notes
 sidebar_label: Release Notes
-description: See what changed in Gojang and how to adopt reusable public components.
+description: See what changed in Gojang and how to upgrade safely.
 ---
 
 # Release notes
+
+## Gojang v0.7.0
+
+Gojang now includes database-backed [role-based access control](./authorization.md).
+Define roles, assign multiple roles to users, optionally expire individual
+assignments, and inspect the effective permissions and their sources.
+
+- **Access control:** Superusers manage roles and user access in the admin workspace at `/admin/access`. Create and duplicate custom roles, select permissions through a searchable matrix, preview assignments, and revoke access.
+- **Authorization:** Admin entry, model visibility, creation, updates and deletion are independently enforced. Public posts remain readable by anyone; own-post edits and deletions require an ownership grant.
+- **Developer workflow:** Ent generation produces CRUD permission keys. Register custom actions in `app/access/permissions.go`, use `RequirePermission` on routes, and check grants with `authz.Can` in Go and `can` in templates.
+- **Operations:** SQLite and PostgreSQL migrations, permission list/check/sync commands, account protections, and regression tests are included.
+
+[View the full RBAC guide](./authorization.md) or [read PR #46](https://github.com/gojangframework/gojang/pull/46).
+
+### Upgrading from v0.6.2
+
+Back up the database, confirm an active verified superuser, and pause account
+writes. For versioned SQL, run `task migrate`, review `task permissions-check`,
+apply `task permissions-sync`, then check again before starting the new web
+server. Ent automatic migration synchronizes the catalog at startup; start one
+instance first. First sync maps ordinary accounts to Member and existing staff to
+Legacy staff. Review custom resource grants and migrate application checks away
+from the staff flag. Do not mix versions during the transition.
+
+See the [full upgrade instructions](./authorization.md#upgrade-from-062) before
+deploying. Rolling down the RBAC migration destroys role data.
+
+## Gojang v0.6.2
+
+Superuser account edits, deletions, and status changes in both user editors are
+restricted to superusers. Concurrent mutations cannot remove the last active
+superuser. Upgrading from v0.6.1 requires no schema migration.
 
 ## Gojang v0.6.1
 

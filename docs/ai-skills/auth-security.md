@@ -13,8 +13,8 @@ Use this skill for authentication, authorization, sessions, email verification, 
 1. Read [Authentication and Authorization](../authentication-authorization.md) and [Security Features](../SECURITY-SUMMARY.md).
 2. Inspect the relevant middleware, handlers, forms, templates, and user schema before editing.
 3. Protect private routes with `middleware.RequireAuth(sm, client)`.
-4. Protect staff-only routes with both `RequireAuth` and `RequireStaff`.
-5. Use `middleware.GetUser(r.Context())` and `middleware.OwnsResource(r, ownerID)` where appropriate.
+4. For permission-protected routes, chain `RequireAuth` and `RequirePermission(key)`. See [Authorization](./authorization.md).
+5. Use `middleware.GetUser(r.Context())` to identify the actor and enforce ownership together with the action permission; ownership alone is not a grant.
 6. Run targeted auth, middleware, utility, and full test suites.
 
 ## Security Rules
@@ -24,7 +24,7 @@ Use this skill for authentication, authorization, sessions, email verification, 
 - Keep logout as POST-only.
 - Use generic login and forgot-password responses to avoid account enumeration. Keep native and HTMX sign-in paths working, preserve the email and requested destination on failure, and keep the password field empty.
 - Keep the shared CSRF bootstrap in both layouts. Preserve `HX-Redirect` for auth redirects and direct CSRF or rate-limit errors to the [shared error region](../htmx-patterns.md#validation-and-failures).
-- Keep admin mounted under `/admin` and staff-only.
+- Keep admin mounted under `/admin` and protected by workspace and resource-specific permissions. Only superusers can manage roles or assignments.
 
 ## Email And reCAPTCHA
 

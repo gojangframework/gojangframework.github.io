@@ -132,6 +132,7 @@ module.exports = {
           title: 'More',
           items: [
             {label: 'Security', to: '/docs/security-summary'},
+            {label: 'Roles & Permissions', to: '/docs/authorization'},
             {label: 'Rate Limiting', to: 'docs/rate-limiting-guide'},
             {label: 'Project Structure', to: 'docs/project-structure'},
             {label: 'Architecture', to: 'docs/architecture-separation'},

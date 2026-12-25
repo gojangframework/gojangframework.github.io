@@ -171,20 +171,25 @@ The public and admin layouts load the same HTMX 4 bootstrap. It sends
 ## 👤 Authorization & Access Control
 
 ### Role-Based Access Control (RBAC)
-- **Roles:** regular user, staff, superuser
-- **Fields:** `is_active`, `is_staff`, `is_superuser`
-- **Location:** `app/schema/user.go`
+
+- Database-backed roles, permission records, role grants, and multiple expiring user assignments.
+- Active, verified users receive the union of their unexpired grants. Unknown or missing grants deny access.
+- Superusers have every registered permission and exclusively manage roles and assignments at `/admin/access`.
+- The legacy `is_staff` flag is a migration input, not an ongoing grant.
 
 ### Middleware Protection
-1. **RequireAuth** - Ensures user is authenticated
-2. **RequireStaff** - Ensures user has staff role
-3. **LoadUser** - Loads user from session (optional auth)
 
-### Features
-- ✅ Ownership checks for resource access
-- ✅ Admin action audit logging
-- ✅ Active user validation
-- ✅ Graceful handling of deleted/inactive users
+1. **RequireAuth** loads the active, verified user and a request authorization snapshot.
+2. **RequirePermission(key)** enforces a registered grant.
+3. **LoadUser** loads the optional user and principal on public pages.
+
+Admin grids enforce workspace entry, model visibility, and operation-specific
+grants; related resources require their own view grant. Public and custom
+handlers must enforce their record-level and ownership rules explicitly.
+
+Account modifications use transactional protections for superuser accounts and
+the last active superuser. Access changes emit structured `access.changed` logs.
+See [Roles & permissions](./authorization.md), including the upgrade guide.
 
 ---
 

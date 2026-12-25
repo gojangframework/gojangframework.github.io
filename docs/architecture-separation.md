@@ -12,7 +12,7 @@ This document explains how the Gojang framework maintains a clean separation bet
 
 Gojang follows a strict architectural separation between:
 - **User Site**: Public-facing pages at `/` routes
-- **Admin Panel**: Staff-only management interface at `/admin` routes
+- **Admin Panel**: Permission-aware management interface at `/admin` routes
 
 ## Directory Structure
 
@@ -55,7 +55,7 @@ r.Get("/dashboard", pageHandler.Dashboard)
 
 **Admin Routes**:
 ```go
-// Mounted under /admin prefix with auth, staff, and audit middleware.
+// Mounted under /admin prefix with authentication, workspace authorization, and audit middleware.
 r.Mount("/admin", admin.AdminRoutes(adminHandler, sessionManager, client))
 
 // Canonical workspace routes are under /admin/t/{resource}.
@@ -90,8 +90,8 @@ func (h *PostHandler) Create(w http.ResponseWriter, r *http.Request) {
 
 ### 4. Generic Admin Panel
 
-The admin panel uses **reflection-based CRUD** that works for ALL Ent models
-exposed on `*models.Client`. A plain generated model needs no explicit admin
+The admin panel uses **reflection-based CRUD** that works for ordinary Ent models
+exposed on `*models.Client`. Authorization tables are excluded, and each resource and operation requires the relevant permission. A plain generated model needs no explicit admin
 registration. Use `RegisterModel` only to override the discovered resource:
 
 ```go
@@ -131,7 +131,7 @@ func (h *PostHandler) AdminIndex(w http.ResponseWriter, r *http.Request) {
 
 **Before**:
 ```go
-isAdmin := user.IsStaff && strings.HasPrefix(r.URL.Path, "/admin/")
+isAdmin := strings.HasPrefix(r.URL.Path, "/admin/")
 templateName := "posts/list.partial.html"
 if isAdmin {
     templateName = "posts/admin_list.partial.html"
@@ -196,9 +196,9 @@ func (h *ProductHandler) ShowProduct(w http.ResponseWriter, r *http.Request) {
 
 ### Admin Panel (automatic)
 
-After `go generate ./app/gojang/models`, the generated `Product` client appears
+After `task schema-gen`, the generated `Product` client appears
 on `*models.Client`, and the admin registry discovers it automatically. The
-admin panel provides full CRUD in the workspace at `/admin/t/product`.
+admin panel provides full CRUD in the workspace at `/admin/t/product`. Apply the schema and [synchronize permissions](./authorization.md#add-permissions-to-a-feature). Visibility and mutations require the corresponding grants.
 
 Add an override in `app/gojang/admin/models.go` only when the default resource
 metadata is not enough, such as custom list fields, hidden fields, hooks, or
@@ -212,7 +212,7 @@ To verify proper separation:
    - `admin_*.html` templates
    - Path checks for `/admin/`
    - AdminRenderer
-   - Staff-specific logic
+   - Admin-specific rendering or path-based permission logic
 
 2. **Check admin package** - completely isolated:
    - Own renderer

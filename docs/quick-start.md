@@ -50,13 +50,13 @@ task run
 
 Visit `http://localhost:8080`.
 
-The default `DATABASE_URL=sqlite://./dev.db` uses the bundled pure-Go SQLite driver. `AUTO_MIGRATE=true` lets Ent initialize the schema on first startup. For versioned SQL, set `AUTO_MIGRATE=false` and run `task migrate` before starting the app. See the [migration instructions](./taskfile-guide.md#database-migration-commands) or the [PostgreSQL walkthrough](./postgres-example.md).
+The default `DATABASE_URL=sqlite://./dev.db` uses the bundled pure-Go SQLite driver. `AUTO_MIGRATE=true` lets Ent initialize the schema on first startup. For versioned SQL, set `AUTO_MIGRATE=false` and run `task migrate`, review `task permissions-check`, run `task permissions-sync` and check again before starting the app. See the [migration instructions](./taskfile-guide.md#database-migration-commands) or the [PostgreSQL walkthrough](./postgres-example.md).
 
 For live reload, [install Air](./installation.md#air) and run `task dev` in place of `task run`.
 
 ## Create The First Admin
 
-After the server has started and the schema is ready, open a second terminal in the project directory and run the seed task. Sign in with the new account and visit `/admin`.
+After the server has started and the schema is ready, open a second terminal in the project directory and run the seed task. Sign in with the new verified superuser account and visit `/admin`. Use **Access control** to [create roles and assign permissions](./authorization.md).
 
 ```bash
 task seed
@@ -70,6 +70,9 @@ task dev          # Run server with live reload
 task build        # Build the web binary
 task test         # Generate models and run tests
 task migrate      # Apply versioned SQL migrations
+task permissions-list  # List registered permission keys
+task permissions-check # Preview catalog changes
+task permissions-sync  # Apply catalog changes
 task seed         # Seed the initial admin login
 task schema-gen   # Generate Ent code from app/schema
 ```

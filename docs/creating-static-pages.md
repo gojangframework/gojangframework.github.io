@@ -184,12 +184,12 @@ r.Group(func(r chi.Router) {
 })
 ```
 
-#### Route with Admin Permission
+#### Route with a Custom Permission
 ```go
 r.Group(func(r chi.Router) {
 	r.Use(middleware.RequireAuth(sm, client))
-	r.Use(middleware.RequireStaff)
-	r.Get("/staff-panel", handler.StaffPanel)
+	// Register reports.view in app/access/permissions.go and sync first.
+	r.With(middleware.RequirePermission("reports.view")).Get("/reports", handler.Reports)
 })
 ```
 

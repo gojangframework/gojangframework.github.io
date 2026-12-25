@@ -18,7 +18,7 @@ Gojang includes a complete authentication and authorization system with:
 - 🛡️ CSRF protection
 - 🎫 Token-based sessions
 - 🚪 Middleware-based access control
-- 👮 Role-based permissions
+- 👮 [Database-backed roles and permissions](./authorization.md)
 
 **Key Components:**
 - `app/gojang/http/handlers/auth.go` - Authentication handlers
@@ -32,7 +32,7 @@ Gojang includes a complete authentication and authorization system with:
 
 ### User Model
 
-The User model includes all necessary fields for authentication:
+The User model includes fields for authentication and an edge to role assignments. This is an abbreviated schema; the actual model also includes verification and reset tokens, timestamps, and indexes:
 
 ```go
 // app/schema/user.go
@@ -42,6 +42,7 @@ type User struct {
 
 func (User) Fields() []ent.Field {
     return []ent.Field{
+        field.UUID("id", uuid.UUID{}).Default(uuid.New),
         field.String("email").
             Unique().
             NotEmpty(),
@@ -53,6 +54,10 @@ func (User) Fields() []ent.Field {
             Default(true),
         
         field.Bool("is_staff").
+            Default(false), // Legacy migration input only
+        field.Bool("is_superuser").
+            Default(false),
+        field.Bool("is_email_verified").
             Default(false),
         
         field.Time("last_login").
@@ -69,7 +74,10 @@ func (User) Fields() []ent.Field {
 - `email` - Unique identifier for login
 - `password_hash` - Argon2id password hash (never store plaintext!)
 - `is_active` - Allows disabling accounts without deletion
-- `is_staff` - Admin/staff permission flag
+- `is_staff` - Legacy first-sync input; no ongoing authorization effect
+- `is_superuser` - Grants all registered permissions to active, verified accounts; exclusively controls access management
+- `is_email_verified` - Required to exercise role grants
+- `role_assignments` - Ent edge to the user’s role assignments (defined in `Edges()`)
 - `last_login` - Track user activity
 - `created_at` - Account creation timestamp
 
@@ -92,11 +100,8 @@ if err != nil {
     // Handle error
 }
 
-// Store hash in database
-user := client.User.Create().
-    SetEmail("user@example.com").
-    SetPasswordHash(hash).
-    Save(ctx)
+// Pass hash into the transactional account creation flow.
+// The built-in registration and user editors also assign Member.
 ```
 
 ### Verifying Passwords
@@ -116,9 +121,11 @@ if !match {
 // Password is valid, proceed with login
 ```
 
-Mark the password hash as sensitive in the Ent schema. Keep plaintext passwords
+For custom account creation, use `authz.AssignMember(ctx, tx.Client(), id)`
+in the same transaction when provisioning a Member account. See
+[the RBAC guide](./authorization.md#upgrade-from-062). Mark the password hash as sensitive in the Ent schema. Keep plaintext passwords
 and password hashes out of responses and logs. Use
-[the shared password helpers](https://github.com/gojangframework/gojang/blob/9e71360c170ec0b4c70e3c6dcb4daa0bac9f0e8b/app/gojang/utils/password.go) for both hashing
+[the shared password helpers](https://github.com/gojangframework/gojang/blob/3ca5157f756091f4323a0c258a398acd3a76b95d/app/gojang/utils/password.go) for both hashing
 and verification.
 
 ---
@@ -155,13 +162,13 @@ func NewSessionManager(cfg *config.Config) *scs.SessionManager {
 
 ```go
 // Store user ID in session after successful login
-sessionManager.Put(ctx, "user_id", userID)
+sessionManager.Put(ctx, "user_id", userID.String())
 
 // Renew token to prevent session fixation attacks
 sessionManager.RenewToken(ctx)
 
 // Retrieve user ID from session
-userID := sessionManager.GetInt(ctx, "user_id")
+userID := sessionManager.GetString(ctx, "user_id")
 
 // Remove session data (logout)
 sessionManager.Destroy(ctx)
@@ -204,7 +211,7 @@ the CSRF header. Native forms use their hidden token. Request-wide CSRF and
 rate-limit failures update the shared alert region. reCAPTCHA forms reset their
 submission state on `htmx:finally:request`, including after a failed request.
 
-See the [auth handler](https://github.com/gojangframework/gojang/blob/9e71360c170ec0b4c70e3c6dcb4daa0bac9f0e8b/app/gojang/http/handlers/auth.go) and
+See the [auth handler](https://github.com/gojangframework/gojang/blob/3ca5157f756091f4323a0c258a398acd3a76b95d/app/gojang/http/handlers/auth.go) and
 [HTMX integration guide](htmx-patterns.md#validation-and-failures).
 
 ---
@@ -214,10 +221,10 @@ See the [auth handler](https://github.com/gojangframework/gojang/blob/9e71360c17
 ### RequireAuth - Basic Authentication
 
 `RequireAuth` loads the session's user, checks active and verified status,
-and adds the user to the request context. For missing sign-in or email
+and adds the user and resolved authorization principal to the request context. For missing sign-in or email
 verification, an HTMX request receives HTTP 401 with `HX-Redirect` to
 `/login` or `/register-verify-email`. Native navigation receives HTTP 303 for
-those redirects. Use the [middleware implementation](https://github.com/gojangframework/gojang/blob/9e71360c170ec0b4c70e3c6dcb4daa0bac9f0e8b/app/gojang/http/middleware/auth.go)
+those redirects. Use the [middleware implementation](https://github.com/gojangframework/gojang/blob/3ca5157f756091f4323a0c258a398acd3a76b95d/app/gojang/http/middleware/auth.go)
 when changing this flow.
 
 **Usage:**
@@ -240,75 +247,40 @@ r.Group(func(r chi.Router) {
 
 ### LoadUser - Optional Authentication
 
-Loads user if logged in, but doesn't require it:
+`LoadUser` loads the session's UUID-backed user and resolves its authorization
+principal for public pages. Inactive or deleted accounts lose their session;
+unverified accounts cannot exercise permission grants. It allows anonymous
+requests to continue. Use the built-in middleware rather than a custom loader.
 
 ```go
-func LoadUser(sm *scs.SessionManager, client *models.Client) func(http.Handler) http.Handler {
-    return func(next http.Handler) http.Handler {
-        return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-            userID := sm.GetInt(r.Context(), "user_id")
-            if userID != 0 {
-                // Try to load user
-                user, err := client.User.Get(r.Context(), userID)
-                if err == nil && user.IsActive {
-                    // Add to context
-                    ctx := context.WithValue(r.Context(), userContextKey, user)
-                    r = r.WithContext(ctx)
-                } else {
-                    // Invalid session - clean it up
-                    sm.Destroy(r.Context())
-                }
-            }
-            next.ServeHTTP(w, r)
-        })
-    }
-}
-```
-
-**Usage:**
-```go
-// Use on public pages that show different content for logged-in users
 r.Group(func(r chi.Router) {
     r.Use(middleware.LoadUser(sessionManager, dbClient))
-    
-    r.Get("/", handler.Home)  // Shows login/register or user menu
+    r.Get("/", handler.Home)
     r.Get("/about", handler.About)
 })
 ```
 
-### RequireStaff - Admin Authorization
+<span id="requirestaff---admin-authorization"></span>
 
-Ensures user is staff/admin:
+### RequirePermission - Permission Authorization
+
+Chain authentication before checking a registered permission. Missing grants
+return HTTP 403. `RequireStaff` and `RequireStaffOrAdmin` are compatibility
+wrappers for `admin.access` and `users.view` respectively; neither checks
+`IsStaff`. Use a resource or action-specific permission for custom routes.
 
 ```go
-func RequireStaff(next http.Handler) http.Handler {
-    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-        // Get user from context (RequireAuth must be used first)
-        user := GetUser(r.Context())
-        if user == nil || !user.IsStaff {
-            // Not staff - forbidden
-            http.Error(w, "Forbidden", http.StatusForbidden)
-            return
-        }
-        
-        next.ServeHTTP(w, r)
-    })
-}
-```
-
-**Usage:**
-```go
-// The framework admin panel already chains RequireAuth and RequireStaff.
-r.Mount("/admin", admin.AdminRoutes(adminHandler, sessionManager, dbClient))
-
-// For custom staff-only app features, use a non-admin namespace.
+// Register reports.export in app/access/permissions.go first.
 r.Group(func(r chi.Router) {
     r.Use(middleware.RequireAuth(sessionManager, dbClient))
-    r.Use(middleware.RequireStaff)
-
-    r.Get("/staff/reports", handler.StaffReports)
+    r.With(middleware.RequirePermission("reports.export")).
+        Post("/reports/export", handler.Export)
 })
 ```
+
+The framework's admin routes enforce workspace entry, model view, and each
+mutation separately. Only superusers can manage roles or assignments. See the
+[RBAC guide](./authorization.md) for registration and synchronization.
 
 ### GetUser - Retrieve Current User
 
@@ -338,7 +310,7 @@ func (h *Handler) MyProfile(w http.ResponseWriter, r *http.Request) {
 ```html
 {{if .User}}
     <p>Welcome, {{.User.Email}}!</p>
-    {{if .User.IsStaff}}
+    {{if can .Auth "admin.access"}}
         <a href="/admin">Admin Panel</a>
     {{end}}
 {{else}}
@@ -383,7 +355,7 @@ r.Group(func(r chi.Router) {
 ```
 
 ### Admin Routes
-Staff/admin permission required:
+The framework checks `admin.access` and individual model permissions:
 
 ```go
 // Framework admin routes.
@@ -394,147 +366,60 @@ r.Mount("/admin", admin.AdminRoutes(adminHandler, sessionManager, dbClient))
 ```
 
 ### Mixed Routes
-Different permissions for different methods:
+
+Public reads can coexist with protected writes. The built-in post routes use the
+generated create grant and perform resource-aware authorization for edits and deletes.
 
 ```go
 r.Group(func(r chi.Router) {
-    // Anyone can view posts
-    r.Get("/posts", handler.PostList)
-    r.Get("/posts/{id}", handler.PostView)
-    
-    r.Group(func(r chi.Router) {
-        // Must be logged in to create/edit/delete
-        r.Use(middleware.RequireAuth(sessionManager, dbClient))
-        
-        r.Get("/posts/new", handler.PostNew)
-        r.Post("/posts", handler.PostCreate)
-        r.Get("/posts/{id}/edit", handler.PostEdit)
-        r.Put("/posts/{id}", handler.PostUpdate)
-        r.Delete("/posts/{id}", handler.PostDelete)
+    r.Get("/", handler.Index) // public
+    r.Group(func(auth chi.Router) {
+        auth.Use(middleware.RequireAuth(sessionManager, dbClient))
+        auth.With(middleware.RequirePermission("posts.create")).Get("/new", handler.New)
+        auth.With(middleware.RequirePermission("posts.create")).Post("/", handler.Create)
+        auth.Get("/{id}/edit", handler.Edit)    // handler checks edit grant and ownership
+        auth.Put("/{id}", handler.Update)       // handler also enforces predicate on write
+        auth.Delete("/{id}", handler.Delete)   // handler checks delete grant and ownership
     })
 })
 ```
-
----
 
 ## Advanced Patterns
 
 ### Custom Permissions
 
-Create your own permission middleware:
+Register custom actions in `app/access/permissions.go`, which is shared by
+the web and permission command entry points.
 
 ```go
-// RequirePermission checks a custom permission
-func RequirePermission(permissionCheck func(*models.User) bool) func(http.Handler) http.Handler {
-    return func(next http.Handler) http.Handler {
-        return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-            user := GetUser(r.Context())
-            if user == nil {
-                http.Error(w, "Unauthorized", http.StatusUnauthorized)
-                return
-            }
-            
-            if !permissionCheck(user) {
-                http.Error(w, "Forbidden", http.StatusForbidden)
-                return
-            }
-            
-            next.ServeHTTP(w, r)
-        })
-    }
-}
-
-// Usage
-r.Use(RequirePermission(func(u *models.User) bool {
-    return u.IsStaff && u.Email == "admin@example.com"
-}))
+authz.Register("reports.export", "Export department reports")
 ```
+
+Use `authz.Can(ctx, "reports.export")`, `authz.CanAny` or `authz.CanAll` in Go.
+Synchronize the permission catalog and assign the grant before using it.
+Use `{{if can .Auth "reports.export"}}…{{end}}` in templates. The server must
+enforce permissions regardless of whether a button is visible.
 
 ### Resource-Based Authorization
 
-Check if user owns a resource:
-
-```go
-func (h *PostHandler) Edit(w http.ResponseWriter, r *http.Request) {
-    postID, _ := strconv.Atoi(chi.URLParam(r, "id"))
-    user := middleware.GetUser(r.Context())
-    
-    // Load post with author
-    post, err := h.Client.Post.Query().
-        Where(post.IDEQ(postID)).
-        WithAuthor().
-        Only(r.Context())
-    
-    if err != nil {
-        h.Renderer.RenderError(w, r, http.StatusNotFound, "Post not found")
-        return
-    }
-    
-    // Check ownership
-    if post.Edges.Author.ID != user.ID && !user.IsStaff {
-        h.Renderer.RenderError(w, r, http.StatusForbidden, 
-            "You can only edit your own posts")
-        return
-    }
-    
-    // User is authorized - show edit form
-    h.Renderer.Render(w, r, "posts/edit.partial.html", &renderers.TemplateData{
-        Data: map[string]interface{}{"Post": post},
-    })
-}
-```
+A role grant does not automatically filter Ent queries. For example, a user with
+`posts.update_own` may update only their own posts; `posts.update` grants
+editing other users' posts. Check the actor and the relevant permission, constrain
+the write by ownership, and handle missing or changed records. The delete path
+requires its own grant. Follow the [built-in posts implementation](https://github.com/gojangframework/gojang/tree/3ca5157f756091f4323a0c258a398acd3a76b95d/app/posts).
+Filter visibility before search, count, sort and pagination.
 
 ### Role-Based Access Control (RBAC)
 
-Extend the User model with roles:
+Gojang v0.7 provides roles, permission records, role grants and user role
+assignments out of the box. A user's effective permissions are the union of
+unexpired active role grants, evaluated on each request. Missing or unknown
+permissions are denied. Superusers have all registered permissions, and only
+superusers can edit roles and assign or revoke access.
 
-```go
-// app/schema/user.go
-func (User) Fields() []ent.Field {
-    return []ent.Field{
-        // ... existing fields ...
-        
-        field.Enum("role").
-            Values("user", "moderator", "admin").
-            Default("user"),
-    }
-}
-```
-
-Create role middleware:
-
-```go
-func RequireRole(roles ...string) func(http.Handler) http.Handler {
-    return func(next http.Handler) http.Handler {
-        return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-            user := GetUser(r.Context())
-            if user == nil {
-                http.Error(w, "Unauthorized", http.StatusUnauthorized)
-                return
-            }
-            
-            // Check if user has one of the required roles
-            hasRole := false
-            for _, role := range roles {
-                if user.Role == role {
-                    hasRole = true
-                    break
-                }
-            }
-            
-            if !hasRole {
-                http.Error(w, "Forbidden", http.StatusForbidden)
-                return
-            }
-            
-            next.ServeHTTP(w, r)
-        })
-    }
-}
-
-// Usage
-r.Use(RequireRole("admin", "moderator"))
-```
+See [Role-based access control](./authorization.md) for the full developer and
+administrator workflows, generated CRUD keys, model boundaries, and upgrade
+instructions.
 
 ---
 
@@ -791,8 +676,8 @@ hash, err := utils.HashPassword(password)
 match, err := utils.CheckPassword(hash, password)
 
 // Session management
-sessionManager.Put(ctx, "user_id", id)
-userID := sessionManager.GetInt(ctx, "user_id")
+sessionManager.Put(ctx, "user_id", id.String())
+userID := sessionManager.GetString(ctx, "user_id")
 sessionManager.RenewToken(ctx)
 sessionManager.Destroy(ctx)
 
@@ -812,11 +697,10 @@ r.Group(func(r chi.Router) {
     r.Get("/protected", handler.Protected)
 })
 
-// Custom staff-only app route
+// Custom action protected by a registered permission
 r.Group(func(r chi.Router) {
     r.Use(middleware.RequireAuth(sm, client))
-    r.Use(middleware.RequireStaff)
-    r.Get("/staff", handler.StaffDashboard)
+    r.With(middleware.RequirePermission("reports.export")).Post("/reports/export", handler.Export)
 })
 ```
 

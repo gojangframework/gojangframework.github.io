@@ -6,7 +6,7 @@ description: "Guide AI agents through Gojang's registry-driven admin panel and w
 
 # Admin Workspace Skill
 
-Use this skill when changing the staff-only admin workspace, model overrides, admin CRUD behavior, or generic admin templates.
+Use this skill when changing the permission-aware admin workspace, model overrides, admin CRUD behavior, or generic admin templates.
 
 ## Workflow
 
@@ -35,5 +35,5 @@ Use model registrations for:
 
 - Admin routes are mounted under `/admin`.
 - Canonical resource workspaces use `/admin/t/{resource}`.
-- Admin routes must stay authenticated, staff-only, and audited.
+- Admin routes must stay authenticated, permission-checked, and audited. Enforce workspace entry, model view, and each write separately; check related resources as well. Keep role tables outside generic CRUD. See [Authorization](./authorization.md).
 - Public handlers should not branch on admin paths or render admin templates.
