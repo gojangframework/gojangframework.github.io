@@ -112,12 +112,13 @@ task build
 
 ### PostgreSQL release workflow
 
-Use PostgreSQL with versioned SQL for production deployments. Build both
+Use PostgreSQL with versioned SQL for production deployments. Build all three
 binaries from the same release tag or commit using a patched Go toolchain:
 
 ```bash
 CGO_ENABLED=0 go build -o gojang-web ./app/cmd/web
 CGO_ENABLED=0 go build -o gojang-migrate ./app/cmd/migrate
+CGO_ENABLED=0 go build -o gojang-permissions ./app/cmd/permissions
 ```
 
 1. Rehearse the upgrade on a restored copy of the previous release's database.
@@ -125,10 +126,12 @@ CGO_ENABLED=0 go build -o gojang-migrate ./app/cmd/migrate
    fresh backup and verify you can restore it before changing production.
 2. Give a single release job the target PostgreSQL URL and permission to
    change the schema. Run `./gojang-migrate up`. Once the database is
-   initialized, use the same migration history for subsequent releases.
+   initialized, use the same migration history for subsequent releases. Run
+   `./gojang-permissions check`, review pending changes (exit 1 may mean pending
+   changes or an error), run `./gojang-permissions sync`, then check again.
 3. When the job succeeds, start the new web instances with
    `AUTO_MIGRATE=false` and the PostgreSQL URL for that same database. Each
-   instance checks the schema before serving requests. The web role can use
+   instance checks the schema and permission catalog before serving requests. The web role can use
    separate credentials with permissions for application queries and schema
    inspection.
 4. Test a read and a write through the deployed application before completing
@@ -139,7 +142,9 @@ migrated schema. Add compatible fields in one release, backfill and switch the
 application, and remove the old fields in a later release. Verify the startup
 schema check for both binaries if old instances may restart mid-rollout.
 Stop writes and schedule a maintenance window for changes that break the old
-application, such as a direct column rename.
+application, such as a direct column rename. **For the v0.7 RBAC upgrade, do not
+run v0.6 and v0.7 web instances together**; the older binaries still trust the
+staff flag. Follow the [RBAC upgrade guide](./authorization.md#upgrade-from-062).
 
 If a migration fails, stop the rollout and inspect the migration history.
 Keep the running version when the current schema still supports it. Rehearse
@@ -246,8 +251,9 @@ RUN go mod download
 # Copy source code
 COPY . .
 
-# Build the web server and the release migration command
+# Build the web server, migration command, and permission command
 RUN CGO_ENABLED=0 GOOS=linux go build -o gojang-migrate ./app/cmd/migrate
+RUN CGO_ENABLED=0 GOOS=linux go build -o gojang-permissions ./app/cmd/permissions
 RUN CGO_ENABLED=0 GOOS=linux go build -o gojang-app \
     -ldflags="-s -w" \
     ./app/cmd/web
@@ -266,7 +272,7 @@ RUN addgroup -g 1001 -S gojang && \
 WORKDIR /app
 
 # Copy binaries from builder
-COPY --from=builder /app/gojang-app /app/gojang-migrate ./
+COPY --from=builder /app/gojang-app /app/gojang-migrate /app/gojang-permissions ./
 
 # Templates, static assets, i18n files, and migrations are embedded in the binary.
 
@@ -374,11 +380,15 @@ Back up the database and review compatibility before running the migration.
 docker compose build --pull app
 docker compose up -d --wait db
 docker compose run --rm --no-deps --entrypoint /app/gojang-migrate app up
+docker compose run --rm --no-deps --entrypoint /app/gojang-permissions app check
+# Review pending changes or errors before syncing.
+docker compose run --rm --no-deps --entrypoint /app/gojang-permissions app sync
+docker compose run --rm --no-deps --entrypoint /app/gojang-permissions app check
 docker compose up -d app nginx
 docker compose logs -f app
 ```
 
-Run the web startup step after the one-off migration command succeeds.
+Run the web startup step after the migration and permission synchronization succeed and the final check is clean.
 
 ### .dockerignore
 
@@ -489,7 +499,7 @@ sudo chown gojang:gojang /opt/gojang
 cd /opt/gojang
 
 # Upload binary (from local machine)
-# scp gojang-app gojang-migrate gojang@your-server-ip:/opt/gojang/
+# scp gojang-app gojang-migrate gojang-permissions gojang@your-server-ip:/opt/gojang/
 
 # Or clone a release tag and build on the server
 git clone https://github.com/yourusername/your-gojang-app.git .
@@ -497,6 +507,7 @@ git clone https://github.com/yourusername/your-gojang-app.git .
 git switch --detach "$RELEASE_REF"
 CGO_ENABLED=0 go build -o gojang-app ./app/cmd/web
 CGO_ENABLED=0 go build -o gojang-migrate ./app/cmd/migrate
+CGO_ENABLED=0 go build -o gojang-permissions ./app/cmd/permissions
 
 # Create .env file
 nano .env
@@ -506,6 +517,10 @@ nano .env
 # Apply versioned migrations once before starting the web service.
 # The web service .env sets AUTO_MIGRATE=false.
 ./gojang-migrate up
+./gojang-permissions check
+# Review pending changes or errors before syncing.
+./gojang-permissions sync
+./gojang-permissions check
 
 # Test run
 ./gojang-app
@@ -897,20 +912,25 @@ with `DATABASE_URL=sqlite://./dev.db`.
 
 Set `AUTO_MIGRATE=false` when versioned SQL owns the schema. Apply migrations
 against the target database once per release before starting the web processes.
-The web application checks the schema before serving requests. From the release
+The web application checks the schema and permission catalog before serving requests. From the release
 source, use `task migrate`. You can also build a standalone migration binary for
 a job that has access to the database.
 
 ```bash
 CGO_ENABLED=0 go build -o gojang-migrate ./app/cmd/migrate
+CGO_ENABLED=0 go build -o gojang-permissions ./app/cmd/permissions
 ./gojang-migrate up
+./gojang-permissions check
+# Review pending changes or errors before syncing.
+./gojang-permissions sync
+./gojang-permissions check
 ```
 
 The command uses the same `DATABASE_URL` as the web application and selects the
 embedded SQLite or PostgreSQL migrations. Seed the first admin after a fresh
 schema is ready. For databases created by the stock v0.3.3 SQLite migrations,
 follow the [legacy SQLite upgrade](./taskfile-guide.md#upgrade-legacy-sqlite).
-See the [migration command guide](https://github.com/gojangframework/gojang/blob/9e71360c170ec0b4c70e3c6dcb4daa0bac9f0e8b/app/cmd/migrate/README.md) for connection URLs.
+See the [migration command guide](https://github.com/gojangframework/gojang/blob/3ca5157f756091f4323a0c258a398acd3a76b95d/app/cmd/migrate/README.md) for connection URLs.
 
 ### Backup Before Migration
 

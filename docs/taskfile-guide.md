@@ -47,9 +47,9 @@ Run `task --list` to see all available tasks.
 Choose one schema workflow per new database. Use `AUTO_MIGRATE=true` (the default)
 to let Ent create and update the schema at web startup. For versioned SQL, set
 `AUTO_MIGRATE=false` and apply migrations before starting the web server or
-seeding the first admin. The web server checks the schema at startup. SQLite
+seeding the first admin. Review and sync the permission catalog after migrations. The web server checks both the schema and permissions at startup. SQLite
 and PostgreSQL have separate baselines that match the Ent schema. The CLI
-selects the baseline using `DATABASE_URL`. See the [migration command reference](https://github.com/gojangframework/gojang/blob/9e71360c170ec0b4c70e3c6dcb4daa0bac9f0e8b/app/cmd/migrate/README.md)
+selects the baseline using `DATABASE_URL`. See the [migration command reference](https://github.com/gojangframework/gojang/blob/3ca5157f756091f4323a0c258a398acd3a76b95d/app/cmd/migrate/README.md)
 for URL examples.
 
 Since v0.5.1, `task migrate` and `task migrate-down` run the full migration package.
@@ -90,6 +90,10 @@ and set `CGO_ENABLED=0` in your shell.
 ```bash
 go run ./app/cmd/migrate upgrade-legacy-sqlite
 go run ./app/cmd/migrate up
+go run ./app/cmd/permissions check
+# Review pending changes or errors before syncing.
+go run ./app/cmd/permissions sync
+go run ./app/cmd/permissions check
 ```
 
 The upgrade preserves account data, assigns UUIDs to users, and records version
@@ -158,6 +162,30 @@ The fixture uses a disposable SQLite database and stubs email and reCAPTCHA.
 Use `npm run test:ui -- --project=chromium` for a focused run after setting
 `CGO_ENABLED=0` in your shell.
 
+### Permission commands
+
+After applying versioned migrations, use these commands before starting the
+release. `permissions-list` prints all registered keys without a database.
+`permissions-check` previews changes in a transaction and rolls it back;
+exit code 1 indicates pending changes or an error. Review the output before
+applying `permissions-sync`.
+
+```bash
+task permissions-list
+task permissions-check
+task permissions-sync
+task permissions-check
+```
+
+Equivalent commands are `go run ./app/cmd/permissions list`, `check` and `sync`.
+Check and sync use the target `DATABASE_URL`, including configuration from
+`.env`. Run one release job for a shared database. With `AUTO_MIGRATE=false`,
+web startup rejects pending permissions; Ent automatic migration synchronizes
+them during startup.
+
+See [the RBAC upgrade guide](./authorization.md#upgrade-from-062) for initial
+role backfill and removed or renamed permission keys.
+
 ### task seed
 Seed database with initial admin login.
 
@@ -193,9 +221,9 @@ task run
 
 ## Versioned Migration Workflow
 
-1. Update `app/schema/`, run `task schema-gen`, and generate a migration pair for each backend your app supports.
+1. Update `app/schema/`, run `task schema-gen` (including generated CRUD permission metadata), and generate a migration pair for each backend your app supports.
 2. Write and review the SQL. Follow the existing initial migration for that dialect, including UUIDs and indexes.
-3. Run `task migrate` against a disposable test database. Test `task migrate-down`, then reapply the migration.
+3. Run `task migrate` against a disposable test database. Test `task migrate-down` on the disposable database, then reapply the migration. Review and sync permissions, then check for pending changes.
 4. Back up the target database before deployment. Apply migrations once before starting the new web processes with `AUTO_MIGRATE=false`.
 
 Keep applied migration files stable. Commit a new pair for each subsequent schema change.

@@ -11,9 +11,11 @@ Gojang uses an `app/` base folder to separate framework internals from app-owned
 
 ```text
 app/
+├── access/             # App-owned custom permission registration
 ├── cmd/
 │   ├── component-gallery/ # Documentation gallery exporter
 │   ├── migrate/        # Migration command
+│   ├── permissions/    # List, preview, and sync permission catalog
 │   ├── seed/           # Initial admin seed command
 │   └── web/            # Web application entry point
 ├── gojang/             # Framework core: admin, config, auth, models, renderers
@@ -32,7 +34,7 @@ app/
 - Define data schemas in `app/schema`.
 - Generate Ent code into `app/gojang/models` with `go generate ./app/gojang/models` or `task schema-gen`.
 - Put public feature packages under `app/<feature>/`. Templates in `app/<feature>/templates/components/` are scoped to that feature’s pages and partials.
-- Keep framework admin code under `app/gojang/admin`.
+- Keep framework admin code under `app/gojang/admin` and authorization code under `app/gojang/authz`. Register custom actions in `app/access/permissions.go`; generated CRUD keys are in `app/gojang/models/permission_metadata.go`. See [RBAC](./authorization.md).
 - Keep public templates separate from admin templates.
 - Find the versioned SQLite and PostgreSQL migrations in `app/gojang/models/migrations/`.
 

@@ -419,7 +419,7 @@ func TestUserCRUD(t *testing.T) {
         t.Fatalf("Failed to create user: %v", err)
     }
     
-    if user.ID == 0 {
+    if user.ID == uuid.Nil { // github.com/google/uuid
         t.Error("Expected user ID to be set")
     }
     
@@ -435,15 +435,15 @@ func TestUserCRUD(t *testing.T) {
     
     // Update
     updated, err := client.User.UpdateOne(user).
-        SetIsStaff(true).
+        SetIsActive(false).
         Save(ctx)
     
     if err != nil {
         t.Fatalf("Failed to update user: %v", err)
     }
     
-    if !updated.IsStaff {
-        t.Error("Expected IsStaff to be true")
+    if updated.IsActive {
+        t.Error("Expected account to be inactive")
     }
     
     // Delete
@@ -758,7 +758,7 @@ func TestSomething(t *testing.T) {
 type UserBuilder struct {
     email      string
     password   string
-    isStaff    bool
+    isSuperuser bool
     isActive   bool
 }
 
@@ -766,7 +766,7 @@ func NewUserBuilder() *UserBuilder {
     return &UserBuilder{
         email:    "test@example.com",
         password: "password123",
-        isStaff:  false,
+        isSuperuser: false,
         isActive: true,
     }
 }
@@ -776,8 +776,8 @@ func (b *UserBuilder) WithEmail(email string) *UserBuilder {
     return b
 }
 
-func (b *UserBuilder) WithStaff(isStaff bool) *UserBuilder {
-    b.isStaff = isStaff
+func (b *UserBuilder) WithSuperuser(isSuperuser bool) *UserBuilder {
+    b.isSuperuser = isSuperuser
     return b
 }
 
@@ -794,7 +794,8 @@ func (b *UserBuilder) Build(t *testing.T, client *models.Client) *models.User {
     user, err := client.User.Create().
         SetEmail(b.email).
         SetPasswordHash(hash).
-        SetIsStaff(b.isStaff).
+        SetIsSuperuser(b.isSuperuser).
+        SetIsEmailVerified(true).
         SetIsActive(b.isActive).
         Save(context.Background())
     
@@ -809,10 +810,10 @@ func (b *UserBuilder) Build(t *testing.T, client *models.Client) *models.User {
 func TestAdminAccess(t *testing.T) {
     client := NewTestClient(t)
     
-    // Create staff user
+    // Create verified superuser fixture
     adminUser := NewUserBuilder().
         WithEmail("admin@example.com").
-        WithStaff(true).
+        WithSuperuser(true).
         Build(t, client)
     
     // Create regular user
@@ -825,6 +826,15 @@ func TestAdminAccess(t *testing.T) {
 ```
 
 ---
+
+## Authorization regression tests
+
+Use the real permission catalog and role grants when constructing ordinary
+account fixtures. Setting the legacy staff flag does not authorize a request.
+Verify denied grants and direct URLs, multiple-role union, expiration and revocation
+without sign-out, ownership predicates, relation visibility, and protected
+account mutations. See [RBAC verification](./authorization.md#verify) and the
+framework's `app/cmd/web/rbac_test.go` and `tests/ui/rbac.spec.mjs`.
 
 ## Benchmarking
 

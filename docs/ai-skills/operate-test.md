@@ -19,6 +19,9 @@ task build
 task test
 task schema-gen
 task migrate
+task permissions-list
+task permissions-check
+task permissions-sync
 task migrate-down
 task seed
 ```
@@ -31,6 +34,8 @@ go build -o bin/web ./app/cmd/web
 go test ./...
 go generate ./app/gojang/models
 go run ./app/cmd/migrate up
+go run ./app/cmd/permissions check
+go run ./app/cmd/permissions sync
 go run ./app/cmd/migrate down
 go run ./app/cmd/seed
 ```
@@ -49,4 +54,4 @@ Local config comes from `.env`, with `.env.example` as the template. SQLite and 
 
 Seed the first admin after Ent startup or after the [versioned migrations](../taskfile-guide.md#database-migration-commands) have initialized the schema.
 
-For PostgreSQL releases, rehearse migrations on a restored copy, run one migration job, and start the web instances with `AUTO_MIGRATE=false`. See the [release workflow](../deployment-guide.md#postgresql-release-workflow).
+For PostgreSQL releases, rehearse migrations on a restored copy, run one migration job, review and sync permissions, then start the web instances with `AUTO_MIGRATE=false`. See the [release workflow](../deployment-guide.md#postgresql-release-workflow).

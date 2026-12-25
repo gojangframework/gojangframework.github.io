@@ -20,7 +20,7 @@ function HomepageHeader() {
         <h1 className="hero__title">{siteConfig.title}</h1>
         <p className={clsx('hero__subtitle', styles.heroSubtitle)}>{siteConfig.tagline}</p>
         <p className={styles.heroDescription}>
-          Build public pages with reusable components, define models with Ent, and manage records in Gojang’s admin workspace.
+          Build public pages with reusable components, define models with Ent, and manage records and user access in Gojang’s admin workspace.
         </p>
         <div className={styles.buttons}>
           <Link className="button button--secondary button--lg" to="/docs/quick-start">
@@ -31,6 +31,9 @@ function HomepageHeader() {
           </Link>
           <Link className="button button--outline button--lg" to="#admin-workspace">
             See the Admin Workspace
+          </Link>
+          <Link className="button button--outline button--lg" to="/docs/authorization">
+            Roles & Permissions
           </Link>
           <Link className="button button--outline button--lg" to="/docs/ai-skills/overview">
             AI Skills
@@ -99,7 +102,7 @@ function AdminShowcase() {
             <h2 id="admin-workspace-title">An Airtable-style admin workspace</h2>
             <p>
               <strong>Gojang automatically discovers your generated Ent models and displays their records.</strong>
-              {' '}Once the database schema is in place, staff can search configured text fields, filter and
+              {' '}With the required role grants, users can search configured text fields, filter and
               sort records, and edit data in the grid or a record drawer.
             </p>
           </div>
@@ -182,11 +185,12 @@ const FeatureList = [
     ),
   },
   {
-    title: 'Modern auth',
+    title: 'Role-based access control',
     description: (
       <>
-        Email verification, forgot-password and reset-password flows, SES with
-        SMTP fallback, and reCAPTCHA v3 support are documented and integrated.
+        Manage roles, per-model CRUD grants, custom actions, and optional assignment expiration.
+        {' '}<Link to="/docs/authorization">Explore roles and permissions</Link>.
+        {' '}Email verification, password resets, and reCAPTCHA are integrated.
       </>
     ),
   },
@@ -266,7 +270,7 @@ export default function Home() {
   return (
     <Layout
       title={`${siteConfig.title} - Data-friendly Go and HTMX framework`}
-      description="Gojang is a data-friendly, AI-native web framework for Go and HTMX with reusable public components, type-safe Ent models, and a built-in admin workspace.">
+      description="Gojang is a data-friendly, AI-native web framework for Go and HTMX with reusable public components, type-safe Ent models, and a built-in admin workspace with role-based access control.">
       <HomepageHeader />
       <main>
         <ComponentShowcase />

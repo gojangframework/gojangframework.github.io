@@ -43,6 +43,7 @@ const sidebars = {
         'ai-skills/add-public-page',
         'ai-skills/admin-workspace',
         'ai-skills/auth-security',
+        'ai-skills/authorization',
         'ai-skills/operate-test',
         'ai-skills/render-htmx-ui',
       ],
@@ -52,6 +53,7 @@ const sidebars = {
       label: 'Security & Auth',
       items: [
         'authentication-authorization',
+        'authorization',
         'security-summary',
         'rate-limiting-guide',
       ],

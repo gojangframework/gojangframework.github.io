@@ -1,5 +1,12 @@
 # Gojang documentation changelog
 
+## Gojang v0.7.0 (2026-12-25)
+
+- Document built-in role-based authorization, access management, permission checks, and the upgrade from v0.6.2.
+- Add a walkthrough of the Roles and User access tabs, permission matrix, assignment preview, and effective permission sources.
+- Update tutorials, authentication examples, security and deployment guides, AI skills, and the homepage version banner.
+- Include the v0.6.2 account-protection release in the release history.
+
 ## Gojang v0.6.1 (2026-12-24)
 
 - Regenerate the [interactive component gallery](https://gojangframework.github.io/components/) with 18 new Gojang examples.

@@ -14,8 +14,9 @@ The skills are useful because Gojang has strong local patterns: Ent schemas live
 
 - [Add Data Model](./add-data-model.md): create or modify database-backed resources.
 - [Add Public Page](./add-public-page.md): add static or user-facing pages without a new model.
-- [Admin Workspace](./admin-workspace.md): customize the registry-driven staff admin area.
+- [Admin Workspace](./admin-workspace.md): customize the registry-driven permission-aware admin area.
 - [Auth Security](./auth-security.md): work on authentication, authorization, sessions, email, reCAPTCHA, CSRF, and middleware.
+- [Authorization](./authorization.md): implement or review RBAC, custom permission keys, role grants, ownership policies, and access tests.
 - [Operate And Test](./operate-test.md): run, test, migrate, seed, build, and deploy.
 - [Render HTMX UI](./render-htmx-ui.md) covers typed public components, server-rendered templates, and HTMX interactions.
 
