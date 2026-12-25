@@ -30,6 +30,7 @@ Use model registrations for:
 - `CustomFields`
 - `BeforeSave`, `BeforeCreate`, and `BeforeUpdate`
 - `QueryModifier`
+- `Operations` for opt-in CSV and bulk capabilities
 
 ## Architecture Rules
 
@@ -37,3 +38,10 @@ Use model registrations for:
 - Canonical resource workspaces use `/admin/t/{resource}`.
 - Admin routes must stay authenticated, permission-checked, and audited. Enforce workspace entry, model view, and each write separately; check related resources as well. Keep role tables outside generic CRUD. See [Authorization](./authorization.md).
 - Public handlers should not branch on admin paths or render admin templates.
+
+
+## Workspace data management (v0.8)
+
+Read the [admin workspace guide](../admin-workspace.md). Reuse the shared workspace criteria and parameterized Ent predicates, reject unsupported filters for data-wide actions, and keep saved views internal and owner-scoped. Use model operation allowlists and explicit grants. Preserve hooks with the transaction-bound client, never enable generic User bulk mutations, and keep previews bounded and single-use.
+
+Keep admin panels responsive, batch selection synchronized with grid swaps, and CSV previews in field order. Native CSV and confirmation forms must preserve CSRF protection. Run the workspace API and browser regression tests.

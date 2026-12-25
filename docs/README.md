@@ -7,7 +7,7 @@ description: "Overview of Gojang documentation, architecture, tutorials, advance
 
 # Gojang Documentation
 
-Build and deploy applications with Gojang v0.7.0 and HTMX 4. See the [release notes](./release-notes.md) for what changed and how to upgrade.
+Build and deploy applications with Gojang v0.8.0 and HTMX 4. See the [release notes](./release-notes.md) for what changed and how to upgrade.
 
 ## Core Concepts
 
@@ -142,6 +142,7 @@ Perfect for:
 - Session-based authentication
 - Login/logout flows
 - Authentication and permission middleware (RequireAuth, RequirePermission)
+- [Admin workspace data management](./admin-workspace.md)
 - [Built-in RBAC and upgrade guide](./authorization.md)
 - Authorization patterns
 - Security best practices

@@ -1,5 +1,11 @@
 # Gojang documentation changelog
 
+## Gojang v0.8.0 (2026-12-25)
+
+- Document typed advanced filters, private saved views, column order, bulk actions, CSV import/export, operation permissions, and migration 000003.
+- Replace the old project screenshots with actual v0.8 workspace, record editor, operation confirmation, and responsive panel screenshots; expand the homepage showcase and authorization walkthrough.
+- Update the related development, operations, security, testing and AI skill guides and the homepage release banner.
+
 ## Gojang v0.7.0 (2026-12-25)
 
 - Document built-in role-based authorization, access management, permission checks, and the upgrade from v0.6.2.

@@ -146,6 +146,8 @@ application, such as a direct column rename. **For the v0.7 RBAC upgrade, do not
 run v0.6 and v0.7 web instances together**; the older binaries still trust the
 staff flag. Follow the [RBAC upgrade guide](./authorization.md#upgrade-from-062).
 
+For the [v0.8 workspace upgrade](./admin-workspace.md#upgrade-and-verify), deploy the private saved-view migration and synchronize permissions before starting the updated binary. Existing roles do not receive the new data-operation keys automatically. Bulk and CSV import preview tokens are instance-local and expire after ten minutes; use sticky routing for preview and confirmation across instances.
+
 If a migration fails, stop the rollout and inspect the migration history.
 Keep the running version when the current schema still supports it. Rehearse
 any down migration and verify that it preserves data before using it in
@@ -930,7 +932,7 @@ The command uses the same `DATABASE_URL` as the web application and selects the
 embedded SQLite or PostgreSQL migrations. Seed the first admin after a fresh
 schema is ready. For databases created by the stock v0.3.3 SQLite migrations,
 follow the [legacy SQLite upgrade](./taskfile-guide.md#upgrade-legacy-sqlite).
-See the [migration command guide](https://github.com/gojangframework/gojang/blob/3ca5157f756091f4323a0c258a398acd3a76b95d/app/cmd/migrate/README.md) for connection URLs.
+See the [migration command guide](https://github.com/gojangframework/gojang/blob/3f1c3605328c79f39821c652cf24df69f1636c58/app/cmd/migrate/README.md) for connection URLs.
 
 ### Backup Before Migration
 

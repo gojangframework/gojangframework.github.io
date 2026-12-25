@@ -76,16 +76,52 @@ function ComponentShowcase() {
 
 const adminScreenshots = [
   {
-    label: 'Project grid',
-    path: 'img/admin-projects-grid.png',
-    alt: 'Gojang admin grid with twelve demo projects and controls for searching, filtering, and sorting records.',
-    caption: 'Edit project fields in the grid, search configured text fields, or filter and sort records.',
+    label: 'Grid view',
+    path: 'img/admin/grid.png',
+    alt: 'Gojang v0.8 admin grid with ten demo posts, advanced filters, saved views and CSV controls.',
+    caption: 'Manage generated Ent records in a permission-aware grid with search, filtering, sorting and inline editing.',
   },
   {
     label: 'Record drawer',
-    path: 'img/admin-project-record.png',
-    alt: 'The Client onboarding record drawer beside the project grid, with editable fields and a link to related milestones.',
-    caption: 'Open a row to edit project details and follow its linked milestones.',
+    path: 'img/admin/record-drawer.png',
+    alt: 'A Post record editor with subject, body and author details beside the grid.',
+    caption: 'Open a row to edit its fields and follow authorized relationships without leaving the workspace.',
+  },
+  {
+    label: 'Advanced filters',
+    path: 'img/admin/advanced-filters.png',
+    alt: 'Two conditions for post subject and body combined using AND in an advanced filter panel.',
+    caption: 'Combine typed AND/OR conditions to narrow the records queried by the grid.',
+  },
+  {
+    label: 'Saved views',
+    path: 'img/admin/saved-views.png',
+    alt: 'Private saved view panel with the Product releases view and editing controls.',
+    caption: 'Save your filters, sorting, search, column arrangement and page size for later reuse.',
+  },
+  {
+    label: 'Bulk actions',
+    path: 'img/admin/bulk-actions.png',
+    alt: 'Four highlighted post records and a bulk action toolbar with an edit field and new value.',
+    caption: 'Select records or all matching records; review updates, deletions or registered custom actions before confirming.',
+  },
+  {
+    label: 'CSV export',
+    path: 'img/admin/csv-export.png',
+    alt: 'CSV export panel with record scope, field selection and header options.',
+    caption: 'Download permitted records and fields for the current page, a selection or the matching result set.',
+  },
+  {
+    label: 'CSV import',
+    path: 'img/admin/import-preview.png',
+    alt: 'CSV import review showing ten affected records and the first five mapped rows.',
+    caption: 'Map CSV columns, validate and preview new records, then import them in a single transaction.',
+  },
+  {
+    label: 'Access control',
+    path: 'img/admin/access-roles.png',
+    alt: 'Admin Access control workspace showing system and custom roles.',
+    caption: 'Manage roles and permissions, including the explicit operation grants required for CSV and bulk actions.',
   },
 ];
 
@@ -102,8 +138,8 @@ function AdminShowcase() {
             <h2 id="admin-workspace-title">An Airtable-style admin workspace</h2>
             <p>
               <strong>Gojang automatically discovers your generated Ent models and displays their records.</strong>
-              {' '}With the required role grants, users can search configured text fields, filter and
-              sort records, and edit data in the grid or a record drawer.
+              {' '}With the required grants, users can search and filter records, save private views,
+              edit data in the grid, apply bulk actions, and import or export CSV files.
             </p>
           </div>
           <Link to="/docs/admin-workspace">
@@ -131,8 +167,8 @@ function AdminShowcase() {
           <img
             className={styles.adminScreenshot}
             src={screenshotUrl}
-            width={2160}
-            height={1350}
+            width={1600}
+            height={900}
             alt={screenshot.alt}
             loading="lazy"
             decoding="async"
@@ -188,7 +224,7 @@ const FeatureList = [
     title: 'Role-based access control',
     description: (
       <>
-        Manage roles, per-model CRUD grants, custom actions, and optional assignment expiration.
+        Manage roles, per-model CRUD and data operation grants, custom actions, and optional assignment expiration.
         {' '}<Link to="/docs/authorization">Explore roles and permissions</Link>.
         {' '}Email verification, password resets, and reCAPTCHA are integrated.
       </>
@@ -270,7 +306,7 @@ export default function Home() {
   return (
     <Layout
       title={`${siteConfig.title} - Data-friendly Go and HTMX framework`}
-      description="Gojang is a data-friendly, AI-native web framework for Go and HTMX with reusable public components, type-safe Ent models, and a built-in admin workspace with role-based access control.">
+      description="Gojang is a data-friendly, AI-native web framework for Go and HTMX with reusable public components, type-safe Ent models, and a built-in admin workspace with advanced filtering, saved views, bulk actions, CSV workflows, and role-based access control.">
       <HomepageHeader />
       <main>
         <ComponentShowcase />

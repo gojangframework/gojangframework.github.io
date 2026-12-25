@@ -543,3 +543,8 @@ Check for:
 | ~~10. Registry~~ | ~~`app/gojang/admin/registry.go`~~ | ~~Add case statements~~ ✅ **Removed!** |
 
 ---
+
+
+## Enable workspace data operations
+
+Advanced filters and private saved views are available in the generated grid for authorized models. Opt in to CSV and bulk operations through `ModelRegistration.Operations`, preserving existing model hooks. Follow the [admin workspace configuration example](./admin-workspace.md#enable-csv-and-bulk-operations) and explicitly assign the operation grants.

@@ -30,3 +30,6 @@ Use this skill to build or modify server-rendered interfaces with Go templates a
 ## Template Conventions
 
 Full pages define `title` and `content`. Partials use the `.partial.html` suffix and render without `base.html`. Shared public components live in individual directories under `app/views/templates/components/`. Place the named template in `component.html`, scoped CSS in `component.css`, and browser behavior in `component.js` when needed. The public layout loads `/static/components.css` and `/static/components.js`. Place feature-only named templates in `app/<feature>/templates/components/`. Keep business logic in handlers or view models.
+
+
+Preserve advanced grid filter state across field, page, search, sort and drawer interactions. Keep selection tied to the rendered grid and use native CSRF-protected forms for CSV and confirmation screens. See [admin workspace](../admin-workspace.md).

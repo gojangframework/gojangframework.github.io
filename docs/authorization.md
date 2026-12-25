@@ -2,7 +2,7 @@
 id: authorization
 title: "Role-Based Access Control"
 sidebar_label: "Roles & Permissions (RBAC)"
-description: "Manage roles, assign permission grants, protect custom routes, and upgrade Gojang applications to v0.7."
+description: "Manage roles, assign permission grants, protect custom routes, and configure workspace data operations in Gojang v0.8."
 ---
 
 # Role-based access control (RBAC)
@@ -36,6 +36,8 @@ generated a new Ent model. Roles are additive; there is no deny-role precedence.
    sidebar. System roles are read-only. Only superusers can change roles, assign
    them, revoke them or save the shared workspace order.
 
+   [![Access control Roles tab with searchable system and custom roles](/img/admin/access-roles.png)](/img/admin/access-roles.png)
+
 2. In **Roles**, select **New role**. Create **Post reviewer** with
    `admin.access` and `posts.view`. Leave `users.view` unchecked to keep user
    records and author relations out of the grid. The model matrix supports
@@ -46,6 +48,8 @@ generated a new Ent model. Roles are additive; there is no deny-role precedence.
 
    For example, a separate Content editor role could grant view, create, and update for Posts.
 
+   [![Role editor with the resource permission matrix and selected grants](/img/admin/role-editor.png)](/img/admin/role-editor.png)
+
 3. Use **Duplicate** to start a new custom role with an existing role's name,
    description and grants. An original role's assignments are not copied.
 4. In **User access**, search for an account by email or filter by role/status.
@@ -55,6 +59,8 @@ generated a new Ent model. Roles are additive; there is no deny-role precedence.
    expiration date (00:00 UTC). The preview reflects the current grants; the
    role's actual grants are evaluated when the assignment is used.
 
+   [![User access drawer previewing the additional permissions from a Content operations role](/img/admin/assignment-preview.png)](/img/admin/assignment-preview.png)
+
 5. For strictly read-only access, revoke **Member** and any other role that
    grants writes. Adding a narrower role never subtracts permissions. The
    effective permission table lists contributing roles; expired assignments
@@ -62,6 +68,8 @@ generated a new Ent model. Roles are additive; there is no deny-role precedence.
    session at `/admin/t/post?view=grid`.
 
    A user with both Member and Post reviewer can still create posts and edit or delete their own posts.
+
+   [![User access drawer showing effective permissions and contributing roles](/img/admin/effective-permissions.png)](/img/admin/effective-permissions.png)
 
 6. To retire a custom role, revoke its assignments, including expired entries,
    then delete it. The Roles table counts all assignments and links to the
@@ -85,6 +93,22 @@ Treat user administration as privileged. It includes editing credentials for
 ordinary accounts. Only superusers can modify superuser accounts, grant superuser
 status or change another user's account with a non-Member role. Roles and
 assignments have dedicated controls and are excluded from generic CRUD.
+
+## Workspace data operations in 0.8
+
+Generated model permission keys include export, import, bulk update and bulk delete. These are independent of the standard CRUD grants. A model must also opt into each operation through `ModelRegistration.Operations`. The new keys surface in the access editor under Custom permissions.
+
+| Operation | Required grants |
+| --- | --- |
+| CSV export | `admin.access`, `<resource>.view`, `<resource>.export` |
+| CSV import | `admin.access`, `<resource>.view`, `<resource>.create`, `<resource>.import` |
+| Bulk edit | `admin.access`, `<resource>.view`, `<resource>.update`, `<resource>.bulk_update` |
+| Bulk delete | `admin.access`, `<resource>.view`, `<resource>.delete`, `<resource>.bulk_delete` |
+| Custom bulk action | `admin.access`, `<resource>.view`, and the registered custom grant; the action must enforce its own business-specific write rules |
+
+[![Content operations role showing the Post import, export and bulk permission checkboxes](/img/admin/data-permissions.png)](/img/admin/data-permissions.png)
+
+After synchronizing permissions, assign the new keys explicitly to existing roles. Generated keys alone do not enable operations. Saved views are owner-scoped and never grant access to records or fields. User bulk mutations remain unavailable. See the [admin workspace guide](./admin-workspace.md#enable-csv-and-bulk-operations) for configuration and [v0.8 upgrade instructions](./admin-workspace.md#upgrade-and-verify).
 
 ## Upgrade from 0.6.2
 
@@ -196,6 +220,8 @@ browsers installed. Set `GOJANG_TEST_POSTGRES_URL` to a disposable database for
 the PostgreSQL tests. Set `GOJANG_TEST_PREVIOUS_MIGRATE` to the previous migration
 binary for the upgrade rehearsal. See `app/cmd/web/rbac_test.go` and
 `tests/ui/rbac.spec.mjs` for direct request, large directory, partial response, permission editor, and two-session tests.
+
+For workspace data operations, also run the API tests in `app/cmd/web/workspace_data_test.go` and the browser workflows in `tests/ui/workspace-data.spec.mjs`.
 
 ## Further reading
 

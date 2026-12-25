@@ -9,7 +9,7 @@ description: "Guide AI agents through Gojang RBAC, custom permissions, ownership
 Use the built-in `gojang-authorization` skill when creating or reviewing
 role grants, permission enforcement, catalog synchronization, and access
 management. The skill lives in
-[`.agents/skills/gojang-authorization/SKILL.md`](https://github.com/gojangframework/gojang/blob/3ca5157f756091f4323a0c258a398acd3a76b95d/.agents/skills/gojang-authorization/SKILL.md).
+[`.agents/skills/gojang-authorization/SKILL.md`](https://github.com/gojangframework/gojang/blob/3f1c3605328c79f39821c652cf24df69f1636c58/.agents/skills/gojang-authorization/SKILL.md).
 
 ## Workflow
 
@@ -30,3 +30,6 @@ permission sources and distinguish expired assignments.
 Test permission denial by direct request, multiple-role union, revocation without
 sign-out, protected account updates, and two-session access changes. Never treat
 the legacy staff flag or hidden UI controls as authorization.
+
+
+In v0.8, generated model keys include export, import, bulk_update and bulk_delete. Require operation-specific grants and model opt-ins in addition to workspace and resource permissions. Saved views are owner-scoped. See [workspace operation permissions](../authorization.md#workspace-data-operations-in-08).

@@ -836,6 +836,10 @@ without sign-out, ownership predicates, relation visibility, and protected
 account mutations. See [RBAC verification](./authorization.md#verify) and the
 framework's `app/cmd/web/rbac_test.go` and `tests/ui/rbac.spec.mjs`.
 
+## Admin data management
+
+Use `app/cmd/web/workspace_data_test.go` for SQLite and optional PostgreSQL integration coverage of operation grants, saved-view ownership, filter/export agreement, replay rejection, stale matching sets, transactional mutations and import hooks. Run `tests/ui/workspace-data.spec.mjs` for end-to-end imports, advanced filters, saved views, CSV downloads, bulk update/delete, keyboard/focus behavior, and small-screen panels. Verify data visibility and direct requests independently of UI controls.
+
 ## Benchmarking
 
 ### Basic Benchmark

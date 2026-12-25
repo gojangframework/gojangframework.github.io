@@ -31,12 +31,18 @@ binary both build with `CGO_ENABLED=0`. See the
 
 ## Why It Works
 
-Gojang is stateless by design (except for sessions), which makes it perfect for distributed deployments:
+Gojang uses a shared database and can scale horizontally, provided sessions and short-lived admin confirmations are routed correctly:
 
 ✅ **Shared Database** - All instances connect to the same PostgreSQL database
 ✅ **Session Storage** - Sessions can be stored in Redis or PostgreSQL (not in-memory)
 ✅ **No Local File Dependencies** - Static files can be served via CDN or shared storage
-✅ **Stateless Handlers** - Request handlers don't maintain local state
+✅ **Shared Saved Views** - Private admin saved views persist in the shared database
+
+:::caution Workspace confirmations
+
+Gojang v0.8 bulk action and CSV import previews use single-use instance-local tokens with a ten-minute TTL. Keep preview and confirmation requests on the same instance through sticky routing. Restarting an instance invalidates pending previews; users can repeat the preview without replaying committed writes. See the [admin workspace guide](./admin-workspace.md#upgrade-and-verify).
+
+:::
 
 ---
 

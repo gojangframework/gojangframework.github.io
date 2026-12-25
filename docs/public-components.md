@@ -30,7 +30,7 @@ Use `Render` for a page, `RenderPartial` for a fragment that composes multiple p
 
 ## Component reference
 
-Gojang v0.7.0 includes 53 public components. Each example expects the corresponding value in `TemplateData.Data`. `FieldData` accepts an ID, form name, label, help text, error, and the native control’s state. Set `Required` and `Disabled` where the control supports them. Components connect help text and errors to their controls using `aria-describedby`.
+Gojang v0.8.0 includes 53 public components. Each example expects the corresponding value in `TemplateData.Data`. `FieldData` accepts an ID, form name, label, help text, error, and the native control’s state. Set `Required` and `Disabled` where the control supports them. Components connect help text and errors to their controls using `aria-describedby`.
 
 | Component | Template call | Go data | Inputs and behavior |
 |---|---|---|---|

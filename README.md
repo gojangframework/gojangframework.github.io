@@ -1,6 +1,6 @@
 # Gojang documentation
 
-This Docusaurus site documents Gojang v0.7.0. Start with the [release notes](docs/release-notes.md), [roles and permissions guide](docs/authorization.md), [public component API](docs/public-components.md), or [website changelog](CHANGELOG.md).
+This Docusaurus site documents Gojang v0.8.0. Start with the [release notes](docs/release-notes.md), [admin workspace guide](docs/admin-workspace.md), [roles and permissions guide](docs/authorization.md), [public component API](docs/public-components.md), or [website changelog](CHANGELOG.md).
 
 ## Local development
 

@@ -8,7 +8,7 @@ description: "Rehearse a Gojang v0.5.0 to v0.5.1 upgrade with an existing Postgr
 
 For a v0.5.1 installation moving to v0.6.0, use the [PostgreSQL release workflow](./deployment-guide.md#postgresql-release-workflow) and keep the existing migration history. The walkthrough below records the earlier v0.5.0 to v0.5.1 upgrade.
 
-This walkthrough is for the historical v0.5.0 to v0.5.1 upgrade. For v0.7, see the [RBAC upgrade guide](./authorization.md#upgrade-from-062). Use the built-in Post model to check that a post and its author survive the upgrade. The admin workspace discovers Post through Ent. When a staff member creates a post in the grid, Gojang sets that account as the author.
+This walkthrough is for the historical v0.5.0 to v0.5.1 upgrade. For v0.7, see the [RBAC upgrade guide](./authorization.md#upgrade-from-062); for v0.8, see the [workspace upgrade guide](./admin-workspace.md#upgrade-and-verify). Use the built-in Post model to check that a post and its author survive the upgrade. The admin workspace discovers Post through Ent. When a staff member creates a post in the grid, Gojang sets that account as the author.
 
 ## Prepare a v0.5.0 database
 

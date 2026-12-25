@@ -125,7 +125,7 @@ For custom account creation, use `authz.AssignMember(ctx, tx.Client(), id)`
 in the same transaction when provisioning a Member account. See
 [the RBAC guide](./authorization.md#upgrade-from-062). Mark the password hash as sensitive in the Ent schema. Keep plaintext passwords
 and password hashes out of responses and logs. Use
-[the shared password helpers](https://github.com/gojangframework/gojang/blob/3ca5157f756091f4323a0c258a398acd3a76b95d/app/gojang/utils/password.go) for both hashing
+[the shared password helpers](https://github.com/gojangframework/gojang/blob/3f1c3605328c79f39821c652cf24df69f1636c58/app/gojang/utils/password.go) for both hashing
 and verification.
 
 ---
@@ -211,7 +211,7 @@ the CSRF header. Native forms use their hidden token. Request-wide CSRF and
 rate-limit failures update the shared alert region. reCAPTCHA forms reset their
 submission state on `htmx:finally:request`, including after a failed request.
 
-See the [auth handler](https://github.com/gojangframework/gojang/blob/3ca5157f756091f4323a0c258a398acd3a76b95d/app/gojang/http/handlers/auth.go) and
+See the [auth handler](https://github.com/gojangframework/gojang/blob/3f1c3605328c79f39821c652cf24df69f1636c58/app/gojang/http/handlers/auth.go) and
 [HTMX integration guide](htmx-patterns.md#validation-and-failures).
 
 ---
@@ -224,7 +224,7 @@ See the [auth handler](https://github.com/gojangframework/gojang/blob/3ca5157f75
 and adds the user and resolved authorization principal to the request context. For missing sign-in or email
 verification, an HTMX request receives HTTP 401 with `HX-Redirect` to
 `/login` or `/register-verify-email`. Native navigation receives HTTP 303 for
-those redirects. Use the [middleware implementation](https://github.com/gojangframework/gojang/blob/3ca5157f756091f4323a0c258a398acd3a76b95d/app/gojang/http/middleware/auth.go)
+those redirects. Use the [middleware implementation](https://github.com/gojangframework/gojang/blob/3f1c3605328c79f39821c652cf24df69f1636c58/app/gojang/http/middleware/auth.go)
 when changing this flow.
 
 **Usage:**
@@ -406,12 +406,12 @@ A role grant does not automatically filter Ent queries. For example, a user with
 `posts.update_own` may update only their own posts; `posts.update` grants
 editing other users' posts. Check the actor and the relevant permission, constrain
 the write by ownership, and handle missing or changed records. The delete path
-requires its own grant. Follow the [built-in posts implementation](https://github.com/gojangframework/gojang/tree/3ca5157f756091f4323a0c258a398acd3a76b95d/app/posts).
+requires its own grant. Follow the [built-in posts implementation](https://github.com/gojangframework/gojang/tree/3f1c3605328c79f39821c652cf24df69f1636c58/app/posts).
 Filter visibility before search, count, sort and pagination.
 
 ### Role-Based Access Control (RBAC)
 
-Gojang v0.7 provides roles, permission records, role grants and user role
+Since v0.7, Gojang provides roles, permission records, role grants and user role
 assignments out of the box. A user's effective permissions are the union of
 unexpired active role grants, evaluated on each request. Missing or unknown
 permissions are denied. Superusers have all registered permissions, and only
@@ -707,3 +707,6 @@ r.Group(func(r chi.Router) {
 ---
 
 Happy coding securely! 🔐
+
+
+For v0.8 CSV and bulk operations, opt in at the model registration and assign [operation-specific grants](./authorization.md#workspace-data-operations-in-08) as well as the standard resource grants.

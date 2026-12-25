@@ -29,3 +29,6 @@ Use this skill for authentication, authorization, sessions, email verification, 
 ## Email And reCAPTCHA
 
 New registrations are unverified until email verification succeeds. Password reset requires a valid unexpired token. Email delivery prefers Amazon SES when fully configured and falls back to SMTP when SES is incomplete. reCAPTCHA v3 protects registration and forgot-password flows when configured.
+
+
+Review [workspace data operation permissions](../authorization.md#workspace-data-operations-in-08) in addition to CRUD authorization. Keep saved views owner-scoped and use operation allowlists, bounded previews and single-use confirmations.

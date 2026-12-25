@@ -177,6 +177,10 @@ The public and admin layouts load the same HTMX 4 bootstrap. It sends
 - Superusers have every registered permission and exclusively manage roles and assignments at `/admin/access`.
 - The legacy `is_staff` flag is a migration input, not an ongoing grant.
 
+### Workspace data operations
+
+CSV export, import, and batch mutations require explicit operation grants, model allowlists and resource access. Import and bulk writes use bounded previews, single-use confirmations, current authorization checks, and transactions. Saved views are owner-scoped, and formula-like CSV export values are escaped. Review [operation permissions](./authorization.md#workspace-data-operations-in-08) and [workspace limits](./admin-workspace.md).
+
 ### Middleware Protection
 
 1. **RequireAuth** loads the active, verified user and a request authorization snapshot.
@@ -313,6 +317,6 @@ Essential security items for production:
 
 ---
 
-**Last Updated:** 2026-12-06
+**Last Updated:** 2026-12-25
 
-**Framework Version:** Gojang v0.6.0
+**Framework Version:** Gojang v0.8.0

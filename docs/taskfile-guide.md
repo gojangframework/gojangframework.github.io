@@ -49,7 +49,7 @@ to let Ent create and update the schema at web startup. For versioned SQL, set
 `AUTO_MIGRATE=false` and apply migrations before starting the web server or
 seeding the first admin. Review and sync the permission catalog after migrations. The web server checks both the schema and permissions at startup. SQLite
 and PostgreSQL have separate baselines that match the Ent schema. The CLI
-selects the baseline using `DATABASE_URL`. See the [migration command reference](https://github.com/gojangframework/gojang/blob/3ca5157f756091f4323a0c258a398acd3a76b95d/app/cmd/migrate/README.md)
+selects the baseline using `DATABASE_URL`. See the [migration command reference](https://github.com/gojangframework/gojang/blob/3f1c3605328c79f39821c652cf24df69f1636c58/app/cmd/migrate/README.md)
 for URL examples.
 
 Since v0.5.1, `task migrate` and `task migrate-down` run the full migration package.
@@ -184,7 +184,7 @@ web startup rejects pending permissions; Ent automatic migration synchronizes
 them during startup.
 
 See [the RBAC upgrade guide](./authorization.md#upgrade-from-062) for initial
-role backfill and removed or renamed permission keys.
+role backfill and removed or renamed permission keys. For the [v0.8 upgrade](./admin-workspace.md#upgrade-and-verify), apply migration `000003` before synchronizing the new operation keys; review and explicitly assign intended grants.
 
 ### task seed
 Seed database with initial admin login.

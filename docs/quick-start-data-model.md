@@ -111,7 +111,7 @@ type ProductForm struct {
 ## Step 4: Create Handler
 
 Create `app/products/products.handler.go`. This example uses a full navigation
-after a successful write. The [posts handlers](https://github.com/gojangframework/gojang/blob/3ca5157f756091f4323a0c258a398acd3a76b95d/app/posts/posts.handler.go)
+after a successful write. The [posts handlers](https://github.com/gojangframework/gojang/blob/3f1c3605328c79f39821c652cf24df69f1636c58/app/posts/posts.handler.go)
 show how to refresh a list and close an editor in one HTMX response.
 
 ```go
@@ -562,3 +562,8 @@ task schema-gen
 ---
 
 **Need help?** See the [full documentation](./creating-data-models.md) or [README](./README.md).
+
+
+## Enable workspace data operations
+
+The generated grid includes advanced filters and private saved views. To opt in to CSV and bulk operations, add `ModelRegistration.Operations` to the resource override and assign the operation grants. See the [admin workspace data management guide](./admin-workspace.md#enable-csv-and-bulk-operations).

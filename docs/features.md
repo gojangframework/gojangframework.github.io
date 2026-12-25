@@ -2,7 +2,7 @@
 id: features
 title: "Features Overview"
 sidebar_label: "Features"
-description: "Explore the features of Gojang v0.7.0."
+description: "Explore the features of Gojang v0.8.0."
 ---
 
 # Features Overview
@@ -27,10 +27,16 @@ description: "Explore the features of Gojang v0.7.0."
 - Gojang discovers models from your generated Ent client automatically. Their records appear in the admin workspace for users with the required grants once the database schema and permission catalog are in place.
 - Airtable-style workspace at `/admin/t/{resource}` with grid views, record drawers, pagination, sorting, and related-record handling.
 - Supported filters and sorts run in the database before pagination. Record search matches configured text fields, including user email and post subject and body.
+- Typed advanced filters support AND/OR conditions, while private saved views retain filters, search, sorting, visible columns, column order and page size.
+- Contextual, transaction-backed bulk actions support selected records or all matching records with a bounded preview and confirmation.
+- Opt-in CSV export streams authorized records and columns; create-only CSV import includes templates, field mapping, validation, an error report, and a confirmation preview.
+- Operation-specific grants complement CRUD access and the resource's configured field allowlists.
 - Superuser-only Access control workspace with role editing, assignment previews, role and account search, and effective grant sources. See [Roles & permissions](./authorization.md).
 - Optional registry overrides for searchable fields, field visibility, read-only fields, custom fields, hooks, and query modifiers.
 
-See the [Admin Workspace guide](./admin-workspace.md) for screenshots and instructions for using the grid, record drawers, and related records.
+[![Gojang's contextual bulk toolbar with four selected records](/img/admin/bulk-actions.png)](/img/admin/bulk-actions.png)
+
+See the [Admin Workspace guide](./admin-workspace.md) for screenshots and instructions for using the grid, record drawers, filters, saved views, bulk actions, and CSV import/export.
 
 ## Rendering And HTMX
 

@@ -31,3 +31,6 @@ Use this skill when creating or modifying database-backed resources.
 ## Admin Integration
 
 Plain generated Ent models appear in the admin registry after generation, but users need the workspace and model-specific grants. Use `RegisterModel` overrides only for custom list fields, hidden fields, read-only fields, hooks, virtual inputs, or eager loading.
+
+
+Generated grids provide advanced filters and private saved views. Explicitly opt in to CSV and bulk operations with `ModelRegistration.Operations` and authorize the operation grants. Preserve model hooks. See [workspace configuration](../admin-workspace.md#enable-csv-and-bulk-operations).
