@@ -6,14 +6,14 @@
     "fullName": "gojangframework/gojang",
     "url": "https://github.com/gojangframework/gojang"
   },
-  "generatedAt": "2026-12-25T12:27:02.062Z",
+  "generatedAt": "2026-12-26T11:49:30.188Z",
   "summary": {
     "stars": 20,
     "forks": 0,
     "openIssues": 1,
     "watchers": 20,
     "defaultBranch": "main",
-    "lastPushedAt": "2026-12-25T05:17:23Z"
+    "lastPushedAt": "2026-12-25T13:54:24Z"
   },
   "daily": [
     {
@@ -2138,63 +2138,74 @@
         "count": 129,
         "uniques": 30
       }
+    },
+    {
+      "date": "2026-12-25",
+      "views": {
+        "count": 9,
+        "uniques": 2
+      },
+      "clones": {
+        "count": 95,
+        "uniques": 35
+      }
     }
   ],
   "windows": {
     "7d": {
       "key": "7d",
       "label": "Last 7 days",
-      "startDate": "2026-12-18",
-      "endDate": "2026-12-24",
+      "startDate": "2026-12-19",
+      "endDate": "2026-12-25",
       "days": 7,
-      "views": 86,
-      "viewUniques": 18,
-      "clones": 187,
-      "cloneUniques": 77
+      "views": 87,
+      "viewUniques": 17,
+      "clones": 275,
+      "cloneUniques": 107
     },
     "30d": {
       "key": "30d",
       "label": "Last 30 days",
-      "startDate": "2026-11-25",
-      "endDate": "2026-12-24",
+      "startDate": "2026-11-26",
+      "endDate": "2026-12-25",
       "days": 30,
-      "views": 314,
-      "viewUniques": 77,
-      "clones": 636,
-      "cloneUniques": 281
+      "views": 320,
+      "viewUniques": 76,
+      "clones": 711,
+      "cloneUniques": 299
     },
     "90d": {
       "key": "90d",
       "label": "Last 90 days",
-      "startDate": "2026-09-26",
-      "endDate": "2026-12-24",
+      "startDate": "2026-09-27",
+      "endDate": "2026-12-25",
       "days": 90,
-      "views": 535,
+      "views": 536,
       "viewUniques": 159,
-      "clones": 1083,
-      "cloneUniques": 499
+      "clones": 1176,
+      "cloneUniques": 532
     },
     "365d": {
       "key": "365d",
       "label": "Last 365 days",
       "startDate": "2026-06-15",
-      "endDate": "2026-12-24",
-      "days": 193,
-      "views": 1238,
-      "viewUniques": 305,
-      "clones": 1765,
-      "cloneUniques": 957
+      "endDate": "2026-12-25",
+      "days": 194,
+      "views": 1247,
+      "viewUniques": 307,
+      "clones": 1860,
+      "cloneUniques": 992
     },
     "all": {
       "key": "all",
       "label": "All collected",
       "startDate": "2026-06-15",
-      "endDate": "2026-12-24",
-      "days": 193,
-      "views": 1238,
-      "viewUniques": 305,
-      "clones": 1765,
-      "cloneUniques": 957
+      "endDate": "2026-12-25",
+      "days": 194,
+      "views": 1247,
+      "viewUniques": 307,
+      "clones": 1860,
+      "cloneUniques": 992
     }
   }
 }
